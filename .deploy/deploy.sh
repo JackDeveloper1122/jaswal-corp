@@ -18,7 +18,7 @@ HOST=jaswalcorp01.com@ssh.us.stackcp.com
 APP_DIR=${APP_DIR:-public_html}   # app folder, relative to the server home
 SITE=https://jaswalcorp01.com
 SSH=(ssh -i "$HOME/.ssh/jaswal_live" -p 22 -o BatchMode=yes -o ConnectTimeout=20 -o LogLevel=ERROR "$HOST")
-DEPLOYABLE='^(app|config|resources|routes|database/migrations|lang)/|^bootstrap/app\.php$'
+DEPLOYABLE='^(app|config|resources|routes|database/migrations|lang)/|^bootstrap/app\.php$|^composer\.(json|lock)$'
 MARK=deployed
 
 # Read-only: compare every app file (code, config, views, migrations, public, built styles, package
@@ -80,7 +80,10 @@ echo "$gone" | sed '/^$/d' > "$stage/.deploy/deleted.txt"
 tr -d '\r' < .deploy/apply.sh > "$stage/.deploy/apply.sh"
 
 ts=$(date +%Y%m%d-%H%M%S)
-result=$(tar czf - -C "$stage" . | "${SSH[@]}" "mkdir -p ~/deploy-in/$ts && cd ~/deploy-in/$ts && tar xzf - && bash .deploy/apply.sh $ts $APP_DIR")
+result=$(tar czf - -C "$stage" . | "${SSH[@]}" "mkdir -p ~/deploy-in/$ts && cd ~/deploy-in/$ts && tar xzf - && bash .deploy/apply.sh $ts $APP_DIR") || {
+    "$0" --rollback >/dev/null 2>&1 || true
+    echo "Server step failed (composer or migration), files rolled back. DB backup is in ~/db-backups."; exit 1
+}
 
 # The site must still answer; if not, put everything back.
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE/?deploy=$ts")

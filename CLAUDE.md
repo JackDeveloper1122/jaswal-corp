@@ -17,7 +17,7 @@ Roles each have their own controllers and views: Owner, GC, Architect, Subcontra
 ## Rules
 - Never commit `.env`, `.vscode/` (it holds the SFTP password), dumps or zips
 - New DB changes go in a new migration. Never edit a migration that has already shipped
-- Migrations do not run on deploy. If a change adds one, tell Mustafa to run `php artisan migrate --force` on the server
+- Migrations run automatically on deploy, after a mysqldump backup to `~/db-backups/` on the server (last 10 kept). Write them so they are safe to run on live data
 - Workflow/approval logic and role permissions count as risky (see below)
 - Keep the existing code style
 
@@ -26,11 +26,13 @@ A push to `main` is a deploy. `.github/workflows/deploy.yml` syntax-checks PHP, 
 - it sends only deployable files (app, config, resources, routes, migrations, lang, bootstrap/app.php) changed since the `deployed` tag
 - server: 20i StackCP, `jaswalcorp01.com@ssh.us.stackcp.com`, port 22, app in `~/public_html`
 - it backs up replaced files first, and rolls back on its own if `/` stops returning 200
-- it never touches `.env`, storage, vendor or the database
+- it never touches `.env` or storage; it only changes the database through migrations
 
 So:
 - small, safe changes: commit and push to `main`
-- risky changes: push a branch `claude/<name>` and let Mustafa merge it
-- `composer.json` changes do NOT deploy vendor. Tell Mustafa to run `composer install --no-dev` on the server
+- risky changes (see Rules): describe the change in one or two lines and get Mustafa's OK in chat, then push to `main` yourself. No branches for him to merge
+- `composer.json`/`composer.lock` changes deploy too, and the server runs `composer install --no-dev` on its own
+- if the composer or migration step fails, the files roll back on their own
+- Mustafa does no manual server steps. Do everything through code and the deploy
 - rollback: `bash .deploy/deploy.sh --rollback` from a machine with the deploy key
 - VS Code's SFTP upload-on-save should be off, so live only changes through git
