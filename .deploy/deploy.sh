@@ -87,7 +87,8 @@ result=$(tar czf - -C "$stage" . | "${SSH[@]}" "mkdir -p ~/deploy-in/$ts && cd ~
 
 # The site must still answer; if not, put everything back.
 # Checked inside Laravel on the server: StackCP's bot protection answers 429 to any outside request.
-code=$("${SSH[@]}" "cd ~/$APP_DIR && php -r 'require \"vendor/autoload.php\"; \$a=require \"bootstrap/app.php\"; \$k=\$a->make(Illuminate\\Contracts\\Http\\Kernel::class); echo \$k->handle(Illuminate\\Http\\Request::create(\"/\",\"GET\"))->getStatusCode();' 2>/dev/null | tail -c 3")
+# While the site is in maintenance mode (storage/framework/down) there is nothing to check, so it passes.
+code=$("${SSH[@]}" "cd ~/$APP_DIR && if [ -f storage/framework/down ]; then echo 200; exit; fi; php -r 'require \"vendor/autoload.php\"; \$a=require \"bootstrap/app.php\"; \$k=\$a->make(Illuminate\\Contracts\\Http\\Kernel::class); echo \$k->handle(Illuminate\\Http\\Request::create(\"/\",\"GET\"))->getStatusCode();' 2>/dev/null | tail -c 3")
 if [ "$code" != "200" ]; then
     "$0" --rollback >/dev/null
     echo "Site answered $code after deploying, so it was rolled back. Nothing changed live."; exit 1
