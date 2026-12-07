@@ -22,7 +22,7 @@ Roles each have their own controllers and views: Owner, GC, Architect, Subcontra
 - Keep the existing code style
 
 ## Deploying
-A push to `main` is a deploy. `.github/workflows/deploy.yml` syntax-checks PHP, checks the server connection, then runs `.deploy/deploy.sh`:
+A push to `main` is a deploy. Pushes from Claude's session don't start the workflow on this repo, so after every push run `gh workflow run deploy.yml -R JackDeveloper1122/jaswal-corp --ref main` (Mustafa approved this on 2026-12-08), then check it with `gh run watch`. `.github/workflows/deploy.yml` syntax-checks PHP, checks the server connection, then runs `.deploy/deploy.sh`:
 - it sends only deployable files (app, config, resources, routes, migrations, lang, bootstrap/app.php) changed since the `deployed` tag
 - server: 20i StackCP, `jaswalcorp01.com@ssh.us.stackcp.com`, port 22, app in `~/public_html`
 - it backs up replaced files first, and rolls back on its own if `/` stops returning 200
