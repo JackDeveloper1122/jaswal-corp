@@ -86,7 +86,8 @@ result=$(tar czf - -C "$stage" . | "${SSH[@]}" "mkdir -p ~/deploy-in/$ts && cd ~
 }
 
 # The site must still answer; if not, put everything back.
-code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE/?deploy=$ts")
+# Checked from the server itself: StackCP rate-limits outside checkers (429).
+code=$("${SSH[@]}" "curl -s -o /dev/null -w '%{http_code}' --max-time 20 '$SITE/?deploy=$ts'")
 if [ "$code" != "200" ]; then
     "$0" --rollback >/dev/null
     echo "Site answered $code after deploying, so it was rolled back. Nothing changed live."; exit 1

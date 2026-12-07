@@ -52,7 +52,7 @@ jobs:
           ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o ConnectTimeout=20 \
             jaswalcorp01.com@ssh.us.stackcp.com \
             "cd ~/$APP_DIR && echo \"Connected to \$(hostname)\" && php artisan --version"
-          echo "Site answers: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://jaswalcorp01.com/)"
+          echo "Site answers (from server): $(ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes jaswalcorp01.com@ssh.us.stackcp.com "curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://jaswalcorp01.com/")"
 
       - name: Deploy to jaswalcorp01.com
         run: bash .deploy/deploy.sh
