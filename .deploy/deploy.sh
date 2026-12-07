@@ -86,8 +86,8 @@ result=$(tar czf - -C "$stage" . | "${SSH[@]}" "mkdir -p ~/deploy-in/$ts && cd ~
 }
 
 # The site must still answer; if not, put everything back.
-# Checked from the server itself: StackCP rate-limits outside checkers (429).
-code=$("${SSH[@]}" "curl -s -o /dev/null -w '%{http_code}' --max-time 20 '$SITE/?deploy=$ts'")
+# Checked inside Laravel on the server: StackCP's bot protection answers 429 to any outside request.
+code=$("${SSH[@]}" "cd ~/$APP_DIR && php -r 'require \"vendor/autoload.php\"; \$a=require \"bootstrap/app.php\"; \$k=\$a->make(Illuminate\\Contracts\\Http\\Kernel::class); echo \$k->handle(Illuminate\\Http\\Request::create(\"/\",\"GET\"))->getStatusCode();' 2>/dev/null | tail -c 3")
 if [ "$code" != "200" ]; then
     "$0" --rollback >/dev/null
     echo "Site answered $code after deploying, so it was rolled back. Nothing changed live."; exit 1
