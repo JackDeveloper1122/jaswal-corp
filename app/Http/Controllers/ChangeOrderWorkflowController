@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ChangeOrder;
+use App\Traits\LogsChangeOrderActivity;
+use Illuminate\Http\Request;
+
+class ChangeOrderWorkflowController extends Controller
+{
+    use LogsChangeOrderActivity;
+
+    private function authorizeAction(ChangeOrder $changeOrder, string $permissionKey): void
+    {
+        $user = auth()->user();
+
+        if (!$user->can($permissionKey)) {
+            abort(403, "Unauthorized: You do not have the '{$permissionKey}' permission.");
+        }
+
+        $isCreator = $changeOrder->created_by == $user->id;
+        $isAssigned = $changeOrder->accessibleUsers()->where('user_id', $user->id)->exists();
+
+        if (!$isCreator && !$isAssigned && $user->type !== 'gc') {
+            abort(403, 'Unauthorized: You are not assigned to this Change Order.');
+        }
+    }
+
+    public function approve(ChangeOrder $changeOrder)
+    {
+        $this->authorizeAction($changeOrder, 'change-order.approve');
+
+        $changeOrder->update([
+            'status' => 'approved',
+            'approved_by' => auth()->id(),
+            'approved_at' => now(),
+        ]);
+
+        $userRole = ucfirst(auth()->user()->type ?? 'User');
+        $this->logActivity(
+            $changeOrder->id,
+            'approved',
+            "Change Order Approved by {$userRole}",
+            "Approved by " . auth()->user()->name . " (" . auth()->user()->email . ")"
+        );
+
+        return redirect()->back()->with('success', 'Change Order approved successfully!');
+    }
+
+    public function reject(Request $request, ChangeOrder $changeOrder)
+    {
+        $this->authorizeAction($changeOrder, 'change-order.reject');
+
+        $request->validate([
+            'rejection_reason' => 'nullable|string|max:1000',
+        ]);
+
+        $reason = $request->rejection_reason ?? 'No specific reason provided.';
+
+        $changeOrder->update([
+            'status' => 'rejected',
+            'rejected_by' => auth()->id(),
+            'rejected_at' => now(),
+        ]);
+
+        $userRole = ucfirst(auth()->user()->type ?? 'User');
+        $this->logActivity(
+            $changeOrder->id,
+            'rejected',
+            "Change Order Rejected by {$userRole}",
+            "Rejected by " . auth()->user()->name . ". Reason: " . $reason
+        );
+
+        return redirect()->back()->with('success', 'Change Order rejected.');
+    }
+}

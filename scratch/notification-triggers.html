@@ -1,0 +1,454 @@
+<title>Notification Triggers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b44;
+    --navy-deep: #001867;
+    --gold: #f3d015;
+    --ink: #0f172a;
+    --ink-soft: #475569;
+    --line: #e2e8f0;
+    --surface: #ffffff;
+    --surface-sunken: #f8f9fc;
+    --bg: #eef1f8;
+    --chip-bg: #eef4ff;
+    --chip-ink: #2f4a9a;
+    color-scheme: light;
+  }
+
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --navy: #c9d6ff;
+      --navy-deep: #9fb3ff;
+      --gold: #f3d015;
+      --ink: #eef1f8;
+      --ink-soft: #a7b2cc;
+      --line: #2a3356;
+      --surface: #171c30;
+      --surface-sunken: #11152450;
+      --bg: #0b0e1c;
+      --chip-bg: #1d2748;
+      --chip-ink: #bcd0ff;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --navy: #c9d6ff;
+    --navy-deep: #9fb3ff;
+    --gold: #f3d015;
+    --ink: #eef1f8;
+    --ink-soft: #a7b2cc;
+    --line: #2a3356;
+    --surface: #171c30;
+    --surface-sunken: #11152450;
+    --bg: #0b0e1c;
+    --chip-bg: #1d2748;
+    --chip-ink: #bcd0ff;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    padding: 48px 20px 80px;
+  }
+
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    margin-bottom: 36px;
+    border-bottom: 3px solid var(--navy);
+  }
+
+  .masthead-text .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--navy);
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 2.7rem);
+    line-height: 1.05;
+    margin: 0 0 8px;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .masthead-text p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    max-width: 50ch;
+  }
+
+  .stat-block {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .stat-block .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.6rem;
+    font-weight: 500;
+    color: var(--navy);
+    line-height: 1;
+  }
+
+  .stat-block .label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+
+  .channels {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .channel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 16px 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .channel-pill .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .dot-app { background: #2563eb; }
+  .dot-mail { background: #16a34a; }
+  .dot-push { background: var(--gold); border: 1px solid #b89a00; }
+
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .module-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-sunken);
+  }
+
+  .module-head .index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--gold);
+    background: var(--navy);
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .module-head h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .module-head .count {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    font-weight: 700;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  tbody td {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  td.action {
+    font-weight: 600;
+    width: 38%;
+  }
+
+  td.recipient {
+    color: var(--ink-soft);
+  }
+
+  .note {
+    padding: 14px 24px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: var(--surface-sunken);
+    border-top: 1px dashed var(--line);
+  }
+
+  .note strong {
+    color: var(--ink);
+  }
+
+  .scope-note {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--chip-bg);
+    color: var(--chip-ink);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 40px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .scope-note b {
+    font-weight: 700;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    margin-top: 44px;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 600px) {
+    .module-head { flex-wrap: wrap; }
+    .module-head .count { margin-left: 0; width: 100%; }
+    thead th, tbody td { padding: 10px 14px; }
+    td.action { width: auto; }
+  }
+</style>
+
+<div class="sheet">
+  <div class="masthead">
+    <div class="masthead-text">
+      <span class="eyebrow">Jaswal Corp &middot; System Reference</span>
+      <h1>Notification Trigger Map</h1>
+      <p>Every action in the platform that fires a notification, and exactly who receives it.</p>
+    </div>
+    <div class="stat-block">
+      <div class="num">30+</div>
+      <div class="label">trigger points</div>
+    </div>
+  </div>
+
+  <div class="channels">
+    <span class="channel-pill"><span class="dot dot-app"></span> In-app bell</span>
+    <span class="channel-pill"><span class="dot dot-mail"></span> Email</span>
+    <span class="channel-pill"><span class="dot dot-push"></span> Browser / OS push</span>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">1</span>
+      <h2>RFIs</h2>
+      <span class="count">4 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who triggers it</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Routed to users</td><td class="recipient">GC / Staff</td><td class="recipient">Each newly-routed user</td></tr>
+        <tr><td class="action">Subcontractor creates an RFI</td><td class="recipient">Subcontractor</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">Reply posted</td><td class="recipient">Any participant</td><td class="recipient">All routed users + the subcontractor, excluding whoever just replied</td></tr>
+        <tr><td class="action">Marked &ldquo;officially responded&rdquo;</td><td class="recipient">Owner or Architect (decision-maker)</td><td class="recipient">Same as above, flagged as a decision rather than a comment</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">2</span>
+      <h2>Submittals</h2>
+      <span class="count">Same shape as RFIs</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who triggers it</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Routed to users</td><td class="recipient">GC / Staff</td><td class="recipient">Each newly-routed user</td></tr>
+        <tr><td class="action">Subcontractor creates a submittal</td><td class="recipient">Subcontractor</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">Reply posted</td><td class="recipient">Any participant</td><td class="recipient">All routed users + the subcontractor, excluding whoever just replied</td></tr>
+        <tr><td class="action">Decision recorded</td><td class="recipient">Architect (the only decision-maker for submittals)</td><td class="recipient">Same as above, flagged as a decision</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">3</span>
+      <h2>Drawing Documents</h2>
+      <span class="count">1 trigger</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who triggers it</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Routed to users</td><td class="recipient">GC / Staff</td><td class="recipient">Each newly-routed user</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Plain uploads don't notify &mdash; there's no per-document detail page to link to, and &ldquo;the team&rdquo; isn't a clean target for this one.</div>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">4</span>
+      <h2>Change Orders</h2>
+      <span class="count">5 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Subcontractor requests a CO</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">GC / Staff approves or rejects</td><td class="recipient">The requester</td></tr>
+        <tr><td class="action">Owner approves</td><td class="recipient">The requester</td></tr>
+        <tr><td class="action">Owner rejects</td><td class="recipient">The requester + the project's GC</td></tr>
+        <tr><td class="action">Discussion reply</td><td class="recipient">The requester + the project's GC + anyone with discussion access, excluding the replier</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">5</span>
+      <h2>Payment Applications (AOP)</h2>
+      <span class="count">8 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Subcontractor submits</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">Signed copy uploaded</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">Marked under review</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">Approved</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">Rejected</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">Marked paid</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">Owner approves or rejects (owner-tier AOP)</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">Discussion reply</td><td class="recipient">The subcontractor + the project's GC, excluding the replier</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">6</span>
+      <h2>Compliance Documents</h2>
+      <span class="count">3 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Subcontractor uploads a document</td><td class="recipient">Every GC user</td></tr>
+        <tr><td class="action">GC approves</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">GC requests resubmission</td><td class="recipient">The subcontractor</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">7</span>
+      <h2>Budget Line Splits</h2>
+      <span class="count">3 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">Subcontractor submits a split for approval</td><td class="recipient">The project's GC</td></tr>
+        <tr><td class="action">GC approves a split</td><td class="recipient">The subcontractor</td></tr>
+        <tr><td class="action">GC rejects a split</td><td class="recipient">The subcontractor</td></tr>
+      </tbody>
+    </table>
+    <div class="note">GC's own direct splits are auto-approved with no pending step, so they don't notify anyone.</div>
+  </div>
+
+  <div class="module">
+    <div class="module-head">
+      <span class="index">8</span>
+      <h2>Users &amp; Roles</h2>
+      <span class="count">4 triggers</span>
+    </div>
+    <table>
+      <thead><tr><th>Action</th><th>Who gets notified</th></tr></thead>
+      <tbody>
+        <tr><td class="action">New account created</td><td class="recipient">The new user &mdash; a welcome message, password never included</td></tr>
+        <tr><td class="action">Account activated / deactivated</td><td class="recipient">That user</td></tr>
+        <tr><td class="action">Removed from a project</td><td class="recipient">That user</td></tr>
+        <tr><td class="action">Added to a project (staff or architect)</td><td class="recipient">That newly-assigned person</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="scope-note">
+    <span>&#9432;</span>
+    <span>All <b>30+ trigger points above</b> run through one shared helper (<code>Notifier::send()</code>), so every single one fires the in-app bell, the email, and the browser push together &mdash; nothing here is partially wired.</span>
+  </div>
+
+  <footer>Jaswal Corp &middot; Internal reference &middot; Generated from the live notification wiring</footer>
+</div>

@@ -1,0 +1,26 @@
+@"
+
+/vendor
+**/vendor/
+/node_modules
+**/node_modules/
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+.env
+.env.*
+!.env.example
+*.zip
+*.sql
+*.sql.gz
+*.log
+error_log
+backup-*/
+.bash_history
+.bash_profile
+.ftpquota
+composer.phar
+.phpunit.result.cache
+"@ | Add-Content .gitignore
+.vscode/

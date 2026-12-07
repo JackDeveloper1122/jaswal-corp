@@ -1,0 +1,61 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  APP_DIR: public_html
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the "deployed" tag exists
+        run: |
+          git rev-parse -q --verify refs/tags/deployed >/dev/null || {
+            echo "::error::No 'deployed' tag on GitHub. Tag the commit that matches live and push it."
+            exit 1
+          }
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, gd, zip, bcmath, intl
+          coverage: none
+
+      - name: PHP syntax check
+        run: git ls-files 'app/*.php' 'config/*.php' 'routes/*.php' 'database/*.php' | xargs -n 50 php -l > /dev/null
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.JASWAL_SSH_KEY }}" > ~/.ssh/jaswal_live
+          chmod 600 ~/.ssh/jaswal_live
+          ssh-keyscan -p 22 ssh.us.stackcp.com >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Check server connection
+        run: |
+          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o ConnectTimeout=20 \
+            jaswalcorp01.com@ssh.us.stackcp.com \
+            "cd ~/$APP_DIR && echo \"Connected to \$(hostname)\" && php artisan --version"
+          echo "Site answers: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://jaswalcorp01.com/)"
+
+      - name: Deploy to jaswalcorp01.com
+        run: bash .deploy/deploy.sh
+
+      - name: Move the "deployed" tag
+        run: git push -f origin refs/tags/deployed
