@@ -45,24 +45,9 @@
 
         <div class="message-meta">
             <span>{{ $submittal->created_at->format('M d, Y \a\t g:i A') }}</span>
-            @if($submittal->attachments && $submittal->attachments->count() > 0)
-                <span class="text-primary fw-semibold">
-                    <i class="fa-solid fa-paperclip me-1"></i> {{ $submittal->attachments->count() }} attachment(s)
-                </span>
-            @endif
         </div>
 
-        @if($submittal->attachments && $submittal->attachments->count() > 0)
-            <div class="mt-2 pt-2 border-top">
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach($submittal->attachments as $attachment)
-                        <a href="{{ route('owner.submittals.download-attachment', $attachment) }}" class="badge bg-light text-dark border p-2 text-decoration-none">
-                            <i class="fa-solid fa-file me-1 text-primary"></i> {{ $attachment->file_name }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        @endif
+        @include('partials.attachment-list', ['files' => $submittal->originalAttachments(), 'downloadRoute' => 'owner.submittals.download-attachment'])
     </div>
 
     {{-- Thread Replies --}}
@@ -84,6 +69,8 @@
             <div class="message-meta">
                 <span>{{ $reply->created_at->format('M d, Y \a\t g:i A') }}</span>
             </div>
+
+            @include('partials.attachment-list', ['files' => $submittal->attachmentsForReply($reply), 'downloadRoute' => 'owner.submittals.download-attachment'])
         </div>
     @endforeach
 
@@ -98,7 +85,23 @@
         {{-- Owner Response Form --}}
         <form action="{{ route('owner.submittals.reply', $submittal) }}" method="POST" enctype="multipart/form-data">
             @csrf
-            <div class="response-form-title">Your Response</div>
+            <div class="response-form-title">{{ $canDecide ? 'Approve, Reject or Request a Revision' : 'Add a Comment' }}</div>
+
+            @if ($canDecide)
+                <div class="mb-3">
+                    <label class="form-label form-section-label">Decision</label>
+                    <select name="status" class="form-select custom-input">
+                        <option value="" selected>No decision — just add a comment</option>
+                        <option value="approved">Approved</option>
+                        <option value="approved_as_noted">Approved as Noted</option>
+                        <option value="revise_and_resubmit">Revise & Resubmit</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <div class="small text-secondary mt-1">
+                        Leave this as "No decision" to just discuss. Pick a decision when you're ready to officially close this out.
+                    </div>
+                </div>
+            @endif
 
             <textarea name="message" class="form-control response-textarea" rows="4" placeholder="Type your response..." required></textarea>
 

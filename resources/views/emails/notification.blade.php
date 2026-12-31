@@ -85,32 +85,30 @@
 
                     <tr>
                         <td style="padding:24px 48px 40px 48px;">
-                            <p style="margin:0; font-size:12.5px; line-height:1.6; color:#9aa3c7; font-family:Arial, Helvetica, sans-serif;">
-                                You're receiving this because an action in Jaswal Corp requires your attention. This is an automated message &mdash; please don't reply directly to this email.
-                            </p>
                             @php
-                                $emailSignature = \App\Models\SiteSetting::get('email_signature');
+                                $emailSignature = \App\Models\SiteSetting::get('email_signature', '757-216-9361');
                             @endphp
-                            @if ($emailSignature)
-                                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px; padding-top:16px; border-top:1px solid #edf0f7; width:100%;">
-                                    <tr>
-                                        <td style="vertical-align:middle; padding-right:16px;">
-                                            <table role="presentation" cellpadding="0" cellspacing="0" style="background-color:#001867; border-radius:8px;">
-                                                <tr>
-                                                    <td style="padding:10px 14px;">
-                                                        <img src="https://jaswalcorp01.com/dashboard_assets/images/logo.png?v={{ filemtime(public_path('dashboard_assets/images/logo.png')) }}" alt="{{ \App\Models\SiteSetting::get('company_name', 'Jaswal Corp') }}" height="28" style="display:block; height:28px; width:auto;">
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                        <td style="vertical-align:middle;">
-                                            <p style="margin:0; font-size:12.5px; line-height:1.6; color:#5b6480; font-family:Arial, Helvetica, sans-serif;">
-                                                {!! nl2br(e($emailSignature)) !!}
-                                            </p>
-                                        </td>
-                                    </tr>
-                                </table>
-                            @endif
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="vertical-align:middle; padding-right:16px;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" style="background-color:#001867; border-radius:8px;">
+                                            <tr>
+                                                <td style="padding:10px 14px;">
+                                                    <img src="https://jaswalcorp01.com/dashboard_assets/images/logo.png?v={{ filemtime(public_path('dashboard_assets/images/logo.png')) }}" alt="Jaswal Corp" height="36" style="display:block; height:36px; width:auto;">
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td style="vertical-align:middle;">
+                                        <p style="margin:0; font-size:15px; line-height:1.6; font-weight:bold; color:#0d1b44; font-family:Arial, Helvetica, sans-serif;">
+                                            {!! nl2br(e($emailSignature)) !!}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:20px 0 0 0; font-size:13.5px; line-height:1.6; font-weight:bold; color:#5b6480; font-family:Arial, Helvetica, sans-serif;">
+                                Please do not reply to this email. This inbox is not monitored.
+                            </p>
                         </td>
                     </tr>
 
@@ -121,7 +119,7 @@
                                 Jaswal Corp
                             </p>
                             <p style="margin:0; font-size:11.5px; color:#9aa3c7; font-family:Arial, Helvetica, sans-serif;">
-                                Construction Management, Simplified &middot; &copy; {{ date('Y') }} Jaswal Corp. All rights reserved.
+                                &copy; {{ date('Y') }} Jaswal Corp. All rights reserved.
                             </p>
                         </td>
                     </tr>

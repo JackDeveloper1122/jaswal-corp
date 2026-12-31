@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GroupsAttachmentsByReply;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Submittal extends Model
 {
-    use HasFactory;
+    use HasFactory, GroupsAttachmentsByReply;
+
+    public const DECIDED_STATUSES = ['approved', 'approved_as_noted', 'revise_and_resubmit', 'rejected'];
 
     protected $table = 'submittals';
 
@@ -37,6 +40,11 @@ class Submittal extends Model
         'responded_at' => 'datetime',
         'revision_number' => 'integer',
     ];
+
+    protected function replyKeyName(): string
+    {
+        return 'submittal_reply_id';
+    }
 
     public function project()
     {
@@ -97,9 +105,9 @@ class Submittal extends Model
 
     /**
      * Whether this user's review counts as the official decision. When the
-     * GC has routed this submittal to more than one person, only the
-     * designated final decision maker can move the official status —
-     * everyone else can still comment, but their review doesn't decide it.
+     * GC has named a final decision maker, only that person can move the
+     * official status and everyone else can still comment. With nobody
+     * named, anyone the submittal is assigned to can decide.
      */
     public function canDecide(int $userId): bool
     {
@@ -111,6 +119,6 @@ class Submittal extends Model
             return (int) $this->final_decision_maker_id === $userId;
         }
 
-        return $this->routedUsers()->count() <= 1;
+        return true;
     }
 }

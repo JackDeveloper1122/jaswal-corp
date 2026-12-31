@@ -89,7 +89,7 @@ class RFIController extends Controller
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
                     $fileName = $file->getClientOriginalName();
-                    $filePath = $file->store('rfi_xattachments/'.$rfi->id, 'public');
+                    $filePath = $file->store('rfi_attachments/'.$rfi->id, 'public');
 
                     RfiAttachment::create([
                         'rfi_id' => $rfi->id,
@@ -179,7 +179,7 @@ class RFIController extends Controller
         try {
             DB::beginTransaction();
 
-            RfiReply::create([
+            $reply = RfiReply::create([
                 'rfi_id' => $rfi->id,
                 'user_id' => auth()->id(),
                 'message' => $request->message,
@@ -194,6 +194,7 @@ class RFIController extends Controller
 
                     RfiAttachment::create([
                         'rfi_id' => $rfi->id,
+                        'rfi_reply_id' => $reply->id,
                         'uploaded_by' => auth()->id(),
                         'file_name' => $fileName,
                         'file_path' => $filePath,
@@ -237,13 +238,13 @@ class RFIController extends Controller
     }
 
     /**
-     * A reply from anyone routed answers the question, but only the GC (who
-     * owns every RFI) or the designated final decision maker can make the
+     * A reply from anyone routed answers the question, but only the GC (any
+     * GC login, including for RFIs a subcontractor submitted) or the designated final decision maker can make the
      * official call that actually closes it out — matching canDecide().
      */
     private function canCloseRfi(Rfi $rfi): bool
     {
-        return auth()->id() === $rfi->gc_id || $rfi->canDecide(auth()->id());
+        return auth()->user()->type === 'gc' || $rfi->canDecide(auth()->id());
     }
 
     private function notifyRfiDecision(Rfi $rfi, string $title, string $icon, string $type): void

@@ -66,6 +66,19 @@ Route::get('/', function () {
 
 Auth::routes();
 
+// Uploaded images (project covers, profile photos) and change order files
+Route::middleware('auth')->get('/media/{path}', [App\Http\Controllers\MediaController::class, 'show'])
+    ->where('path', '.*')->name('media');
+
+// Progress photos, shared by every role
+Route::middleware('auth')->controller(App\Http\Controllers\ProgressPhotoController::class)
+    ->prefix('progress-photos')->name('progress-photos.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{photo}/image', 'image')->name('image');
+        Route::delete('/{photo}', 'destroy')->name('destroy');
+    });
+
 Route::get('/invite/{token}', [App\Http\Controllers\Auth\InvitationController::class, 'accept'])->name('invite.accept');
 Route::post('/invite/{token}', [App\Http\Controllers\Auth\InvitationController::class, 'store'])->name('invite.store');
 
@@ -133,6 +146,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('payment-applications/discussion/attachment/{attachment}', [PaymentApplicationDiscussionController::class, 'downloadAttachment'])
         ->name('payment-applications.discussion.download');
+
+    Route::get('payment-applications/{application}/supporting-document', [PaymentApplicationDiscussionController::class, 'supportingDocument'])
+        ->name('payment-applications.supporting-document');
 });
 
 /*
@@ -221,6 +237,7 @@ Route::middleware(['auth', 'user-access:gc'])->prefix('gc')->name('gc.')->group(
         Route::post('/{compliance}/approve', 'approve')->name('approve');
         Route::post('/{compliance}/reject', 'reject')->name('reject');
         Route::get('/{compliance}/download', 'download')->name('download');
+        Route::get('/{compliance}/view', 'view')->name('view');
     });
 
     // RFIs
@@ -290,6 +307,8 @@ Route::middleware(['auth', 'user-access:sub-contractor'])->prefix('sub-contracto
         Route::get('/', 'index')->name('index');
         Route::get('/project/{project}', 'createForProject')->name('create');
         Route::post('/submit', 'submit')->name('submit');
+        Route::get('/{application}/edit', 'edit')->name('edit');
+        Route::post('/{application}/resubmit', 'resubmit')->name('resubmit');
         Route::get('/{application}/preview', 'preview')->name('preview');
         Route::post('/{application}/upload-signed', 'uploadSigned')->name('upload-signed');
         Route::get('/{application}/view-pdf', 'viewPdf')->name('view-pdf');
@@ -299,6 +318,7 @@ Route::middleware(['auth', 'user-access:sub-contractor'])->prefix('sub-contracto
     Route::controller(SubComplianceController::class)->prefix('compliance')->name('compliance.')->group(function () {
         Route::get('/', 'compliance')->name('index');
         Route::post('/upload', 'store')->name('store');
+        Route::get('/{compliance}/file', 'file')->name('file');
         Route::post('/update/{compliance}', 'update')->name('update');
         Route::delete('/delete/{compliance}', 'destroy')->name('destroy');
     });

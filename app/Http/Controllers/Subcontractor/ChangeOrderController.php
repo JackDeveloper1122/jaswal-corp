@@ -113,11 +113,9 @@ class ChangeOrderController extends Controller
 
             'overhead_pct' => 'required|numeric|min:0',
             'profit_pct' => 'required|numeric|min:0',
-            'bond_pct' => 'required|numeric|min:0',
             'tax_amount' => 'required|numeric|min:0',
 
-            'days_requested' => 'required|integer',
-            'new_completion_date' => 'nullable|date',
+            'days_requested' => 'required|integer|min:0',
 
             'attachments.*' => 'nullable|file|mimes:pdf,png,jpg,jpeg,xlsx,csv,docx|max:10240',
 
@@ -181,19 +179,17 @@ class ChangeOrderController extends Controller
                     $material = floatval($item['material_cost'] ?? 0);
                     $subcontract = floatval($item['subcontract_cost'] ?? 0);
 
-                    $directSubtotal += $qty * ($labor + $material + $subcontract);
+                    $directSubtotal += round($qty * ($labor + $material + $subcontract), 2);
                 }
 
                 $overheadPct = floatval($validated['overhead_pct']);
                 $profitPct = floatval($validated['profit_pct']);
-                $bondPct = floatval($validated['bond_pct']);
                 $taxAmount = floatval($validated['tax_amount']);
 
-                $overheadVal = $directSubtotal * ($overheadPct / 100);
-                $profitVal = ($directSubtotal + $overheadVal) * ($profitPct / 100);
-                $bondVal = ($directSubtotal + $overheadVal + $profitVal) * ($bondPct / 100);
+                $overheadVal = round($directSubtotal * ($overheadPct / 100), 2);
+                $profitVal = round(($directSubtotal + $overheadVal) * ($profitPct / 100), 2);
 
-                $grandTotal = $directSubtotal + $overheadVal + $profitVal + $bondVal + $taxAmount;
+                $grandTotal = $directSubtotal + $overheadVal + $profitVal + $taxAmount;
                 $revisedContractAmount = $originalContractAmount + $previousApprovedAmount + $grandTotal;
 
                 $changeOrder = new ChangeOrder;
@@ -210,8 +206,6 @@ class ChangeOrderController extends Controller
                 $changeOrder->overhead_amount = $overheadVal;
                 $changeOrder->profit_pct = $profitPct;
                 $changeOrder->profit_amount = $profitVal;
-                $changeOrder->bond_pct = $bondPct;
-                $changeOrder->bond_amount = $bondVal;
                 $changeOrder->tax_amount = $taxAmount;
 
                 $changeOrder->original_contract_amount = $originalContractAmount;
@@ -219,7 +213,6 @@ class ChangeOrderController extends Controller
                 $changeOrder->revised_contract_amount = $revisedContractAmount;
 
                 $changeOrder->days_requested = $validated['days_requested'];
-                $changeOrder->new_completion_date = $validated['new_completion_date'] ?? null;
 
                 $changeOrder->attachments = ! empty($uploadedAttachments) ? json_encode($uploadedAttachments) : null;
                 $changeOrder->status = 'pending';
@@ -235,12 +228,12 @@ class ChangeOrderController extends Controller
 
                 $changeOrder->accessibleUsers()->sync(array_unique($accessUserIds));
 
-                foreach ($validated['items'] as $index => $item) {
+                foreach (array_values($validated['items']) as $index => $item) {
                     $qty = floatval($item['qty'] ?? 1);
                     $labor = floatval($item['labor_cost'] ?? 0);
                     $material = floatval($item['material_cost'] ?? 0);
                     $subcontract = floatval($item['subcontract_cost'] ?? 0);
-                    $lineTotal = $qty * ($labor + $material + $subcontract);
+                    $lineTotal = round($qty * ($labor + $material + $subcontract), 2);
 
                     ChangeOrderItem::create([
                         'change_order_id' => $changeOrder->id,

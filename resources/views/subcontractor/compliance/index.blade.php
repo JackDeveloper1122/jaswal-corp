@@ -312,13 +312,13 @@
 
                                                     @if ($doc->file_path)
                                                         <li>
-                                                            <a href="{{ Storage::url($doc->file_path) }}" target="_blank"
+                                                            <a href="{{ route('sub-contractor.compliance.file', $doc) }}" target="_blank"
                                                                 class="dropdown-item py-2 text-dark">
                                                                 <i class="fa-solid fa-eye text-info me-2"></i> View File
                                                             </a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ Storage::url($doc->file_path) }}" download
+                                                            <a href="{{ route('sub-contractor.compliance.file', [$doc, 'download' => 1]) }}" download
                                                                 class="dropdown-item py-2 text-dark">
                                                                 <i class="fa-solid fa-download text-primary me-2"></i>
                                                                 Download File

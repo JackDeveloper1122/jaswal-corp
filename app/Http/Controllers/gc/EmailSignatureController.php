@@ -14,7 +14,7 @@ class EmailSignatureController extends Controller
         $description = 'Your company name (shown on AOPs and used as a fallback owner/GC label) and the signature block appended to outgoing emails.';
 
         $companyName = SiteSetting::get('company_name', 'General Contractor');
-        $signature = SiteSetting::get('email_signature', "Jaswal Corp\nConstruction Management, Simplified");
+        $signature = SiteSetting::get('email_signature', '757-216-9361');
 
         return view('gc.settings.email-signature', compact('pageTitle', 'description', 'companyName', 'signature'));
     }

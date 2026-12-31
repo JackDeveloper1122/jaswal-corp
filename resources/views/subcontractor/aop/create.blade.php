@@ -600,7 +600,7 @@
 
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
         <div>
-            <h2 class="sov-page-title">Schedule of Values</h2>
+            <h2 class="sov-page-title">{{ $application ? 'Edit Application #'.$application->application_number : 'Schedule of Values' }}</h2>
             <div class="sov-page-meta">
                 <span>Project: <strong>{{ $project->name }}</strong></span>
                 @if ($project->project_unique_id)
@@ -617,6 +617,16 @@
             <i class="fa-solid fa-arrow-left me-2"></i> Back
         </a>
     </div>
+
+    @if ($errors->any())
+        <div class="alert alert-danger mb-3" role="alert">{{ $errors->first() }}</div>
+    @endif
+
+    @if ($application?->rejection_reason)
+        <div class="alert alert-danger mb-3" role="alert">
+            <strong>Why it was rejected:</strong> {{ $application->rejection_reason }}
+        </div>
+    @endif
 
     <div class="sov-summary-bar mb-3">
         <div class="sov-summary-item">
@@ -661,7 +671,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('sub-contractor.aop.submit') }}" id="aopForm">
+    <form method="POST" action="{{ $application ? route('sub-contractor.aop.resubmit', $application) : route('sub-contractor.aop.submit') }}" id="aopForm">
         @csrf
 
         <div class="mb-3 p-3 bg-white rounded-3 shadow-sm">
@@ -670,13 +680,13 @@
                     <label for="period_start" class="form-label fw-semibold small text-muted mb-1">Billing Period
                         Start</label>
                     <input type="date" class="form-control form-control-sm" id="period_start" name="period_start"
-                        value="{{ old('period_start', now()->subMonth()->addDay()->format('Y-m-d')) }}">
+                        value="{{ old('period_start', ($application?->period_start ?? now()->subMonth()->addDay())->format('Y-m-d')) }}">
                 </div>
                 <div class="col-md-6">
                     <label for="period_end" class="form-label fw-semibold small text-muted mb-1">Billing Period
                         End</label>
                     <input type="date" class="form-control form-control-sm" id="period_end" name="period_end"
-                        value="{{ old('period_end', now()->format('Y-m-d')) }}">
+                        value="{{ old('period_end', ($application?->period_end ?? now())->format('Y-m-d')) }}">
                 </div>
             </div>
         </div>

@@ -225,6 +225,12 @@
                             <span>My Projects</span>
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('progress-photos.*') ? 'active' : '' }}">
+                        <a href="{{ route('progress-photos.index') }}">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Progress Photos</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 

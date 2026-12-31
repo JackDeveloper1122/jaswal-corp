@@ -221,17 +221,8 @@
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="co-meta-box">
-                            <span class="text-muted small d-block">Schedule Impact</span>
-                            <span class="fw-bold text-dark fs-7 d-block">{{ $changeOrder->days_requested ?? 0 }} Days
-                                Requested</span>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-md-3">
-                        <div class="co-meta-box">
-                            <span class="text-muted small d-block">New Completion Target</span>
-                            <span class="fw-bold text-dark fs-7 d-block">
-                                {{ $changeOrder->new_completion_date ? \Carbon\Carbon::parse($changeOrder->new_completion_date)->format('M d, Y') : 'N/A' }}
-                            </span>
+                            <span class="text-muted small d-block">Days to Complete</span>
+                            <span class="fw-bold text-dark fs-7 d-block">{{ $changeOrder->days_requested ?? 0 }} days</span>
                         </div>
                     </div>
                 </div>
@@ -312,11 +303,13 @@
                                 <span
                                     class="font-monospace fw-semibold">${{ number_format($changeOrder->profit_amount, 2) }}</span>
                             </div>
+                            @if ($changeOrder->bond_amount > 0)
                             <div class="d-flex justify-content-between align-items-center mb-2 fs-8">
                                 <span class="text-muted">Bond ({{ $changeOrder->bond_pct }}%):</span>
                                 <span
                                     class="font-monospace fw-semibold">${{ number_format($changeOrder->bond_amount, 2) }}</span>
                             </div>
+                            @endif
                             <div class="d-flex justify-content-between align-items-center mb-2 fs-8">
                                 <span class="text-muted">Tax Amount:</span>
                                 <span
@@ -374,7 +367,7 @@
                         </h6>
                         <div class="d-flex flex-wrap gap-2">
                             @foreach ($attachmentsList as $att)
-                                <a href="{{ asset('storage/' . ($att['path'] ?? '')) }}" target="_blank"
+                                <a href="{{ route('media', $att['path'] ?? 'missing') }}" target="_blank"
                                     class="btn btn-sm btn-light border text-dark fs-8 py-1 px-3">
                                     <i class="fa-solid fa-file-arrow-down text-primary me-2"></i>
                                     {{ $att['name'] ?? 'Attachment' }}

@@ -13,6 +13,7 @@ class RfiAttachment extends Model
 
     protected $fillable = [
         'rfi_id',
+        'rfi_reply_id',
         'uploaded_by',
         'file_name',
         'file_path',

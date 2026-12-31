@@ -26,6 +26,7 @@
             <div>
                 <h4>RFI Response: #{{ $rfi->rfi_number }}</h4>
                 <p>{{ $rfi->subject }}</p>
+                <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border mt-1">{{ $rfi->status_label }}</span>
                 @if ($rfi->routedUsers->isNotEmpty())
                     <span class="badge bg-info-subtle text-info-emphasis border mt-1">
                         <i class="fa-solid fa-share-nodes me-1"></i> Routed to {{ $rfi->routedUsers->pluck('name')->implode(', ') }}
@@ -53,26 +54,9 @@
 
             <div class="message-meta">
                 <span>{{ $rfi->created_at ? $rfi->created_at->format('M d, Y \a\t g:i A') : 'N/A' }}</span>
-                @if ($rfi->attachments && $rfi->attachments->count() > 0)
-                    <a href="#" class="attachment-link" data-bs-toggle="collapse"
-                        data-bs-target="#initialAttachments">
-                        <i class="fa-solid fa-paperclip me-1"></i> {{ $rfi->attachments->count() }} attachment(s)
-                    </a>
-                @endif
             </div>
 
-            @if ($rfi->attachments && $rfi->attachments->count() > 0)
-                <div class="collapse mt-2 pt-2 border-top" id="initialAttachments">
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach ($rfi->attachments as $attachment)
-                            <a href="{{ route('sub-contractor.rfis.download-attachment', $attachment) }}"
-                                class="badge bg-light text-dark border p-2 text-decoration-none">
-                                <i class="fa-solid fa-file me-1 text-primary"></i> {{ $attachment->file_name }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+            @include('partials.attachment-list', ['files' => $rfi->originalAttachments(), 'downloadRoute' => 'sub-contractor.rfis.download-attachment'])
         </div>
 
         {{-- Threaded Replies --}}
@@ -93,7 +77,9 @@
                 <div class="message-meta">
                     <span>{{ $reply->created_at->format('M d, Y \a\t g:i A') }}</span>
                 </div>
-            </div>
+
+            @include('partials.attachment-list', ['files' => $rfi->attachmentsForReply($reply), 'downloadRoute' => 'sub-contractor.rfis.download-attachment'])
+        </div>
         @endforeach
 
         <hr class="my-4" style="border-color: #f1f5f9;">

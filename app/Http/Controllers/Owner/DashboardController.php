@@ -32,9 +32,10 @@ class DashboardController extends Controller
         $aopAwaitingApproval = PaymentApplication::whereIn('project_id', $projectIds)
             ->where('status', 'pending_owner_approval')
             ->count();
-        $rfiOpenCount = Rfi::whereIn('project_id', $projectIds)->where('status', 'pending')->count();
-        $submittalOpenCount = Submittal::whereIn('project_id', $projectIds)
-            ->whereNotIn('status', ['approved', 'approved_as_noted', 'rejected'])
+        // Count only what is assigned to this owner, so these match the RFI and Submittal pages.
+        $rfiOpenCount = Rfi::routedTo($userId)->whereIn('status', Rfi::OPEN_STATUSES)->count();
+        $submittalOpenCount = Submittal::routedTo($userId)
+            ->whereNotIn('status', Submittal::DECIDED_STATUSES)
             ->count();
         $drawingRoutedCount = DrawingDocument::whereIn('project_id', $projectIds)
             ->routedTo($userId)
@@ -81,7 +82,7 @@ class DashboardController extends Controller
             });
 
         Rfi::with('project:id,name')
-            ->whereIn('project_id', $projectIds)
+            ->routedTo($userId)
             ->latest()
             ->take(8)
             ->get()
@@ -91,7 +92,7 @@ class DashboardController extends Controller
                     'icon' => 'fa-circle-question',
                     'color' => $rfi->status === 'responded' ? 'success' : 'danger',
                     'title' => $rfi->rfi_number.' — '.($rfi->project->name ?? 'Unknown Project'),
-                    'meta' => ucfirst($rfi->status),
+                    'meta' => $rfi->status_label,
                     'amount' => null,
                     'url' => route('owner.rfis.index'),
                     'created_at' => $rfi->created_at,
@@ -99,7 +100,7 @@ class DashboardController extends Controller
             });
 
         Submittal::with('project:id,name')
-            ->whereIn('project_id', $projectIds)
+            ->routedTo($userId)
             ->latest()
             ->take(8)
             ->get()

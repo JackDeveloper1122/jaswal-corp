@@ -411,12 +411,14 @@ class ApplicationPaymentController extends Controller
 
         $validated = $request->validate([
             'signed_pdf' => 'required|file|mimes:pdf|max:10240',
+            'supporting_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx,xls,xlsx|max:10240',
             'certification_notes' => 'nullable|string|max:1000',
         ]);
 
         try {
             $signedPath = $request->file('signed_pdf')->store('payment-applications-signed');
 
+            $this->paymentApplicationService->attachSupportingDocument($application, $request->file('supporting_document'));
             $this->paymentApplicationService->submitOwnerSignedCopy($application, $signedPath, $validated['certification_notes'] ?? '');
 
             return redirect()

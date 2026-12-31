@@ -53,26 +53,9 @@
 
             <div class="message-meta">
                 <span>{{ $submittal->created_at ? $submittal->created_at->format('M d, Y \a\t g:i A') : 'N/A' }}</span>
-                @if ($submittal->attachments && $submittal->attachments->count() > 0)
-                    <a href="#" class="attachment-link" data-bs-toggle="collapse"
-                        data-bs-target="#initialAttachments">
-                        <i class="fa-solid fa-paperclip me-1"></i> {{ $submittal->attachments->count() }} attachment(s)
-                    </a>
-                @endif
             </div>
 
-            @if ($submittal->attachments && $submittal->attachments->count() > 0)
-                <div class="collapse mt-2 pt-2 border-top" id="initialAttachments">
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach ($submittal->attachments as $attachment)
-                            <a href="{{ route('sub-contractor.submittals.download-attachment', $attachment) }}"
-                                class="badge bg-light text-dark border p-2 text-decoration-none">
-                                <i class="fa-solid fa-file me-1 text-primary"></i> {{ $attachment->file_name }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+            @include('partials.attachment-list', ['files' => $submittal->originalAttachments(), 'downloadRoute' => 'sub-contractor.submittals.download-attachment'])
         </div>
 
         {{-- Threaded Replies --}}
@@ -93,7 +76,9 @@
                 <div class="message-meta">
                     <span>{{ $reply->created_at->format('M d, Y \a\t g:i A') }}</span>
                 </div>
-            </div>
+
+            @include('partials.attachment-list', ['files' => $submittal->attachmentsForReply($reply), 'downloadRoute' => 'sub-contractor.submittals.download-attachment'])
+        </div>
         @endforeach
 
         <hr class="my-4" style="border-color: #f1f5f9;">

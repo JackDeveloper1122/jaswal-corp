@@ -6,6 +6,10 @@
     $rowCode = $isSubItem ? $subItem->cost_code : $item->cost_code;
     $rowDescription = $isSubItem ? $subItem->description : $item->description;
     $namePrefix = $isSubItem ? "items[{$item->id}][sub_items][{$subItem->id}]" : "items[{$item->id}]";
+    $entered = $isSubItem ? $subItem->entered : $item->entered;
+    $oldKey = $isSubItem ? "items.{$item->id}.sub_items.{$subItem->id}" : "items.{$item->id}";
+    $thisPeriodValue = number_format((float) old($oldKey.'.this_period', $entered->this_period_work ?? 0), 2, '.', '');
+    $materialsValue = number_format((float) old($oldKey.'.materials', $entered->materials_stored_and_used ?? 0), 2, '.', '');
     $billingLocked = $isSubItem && ! $item->subItemsAreApproved();
 @endphp
 <tr data-budget-id="{{ $item->id }}"
@@ -31,14 +35,14 @@
         <div class="sov-money-input">
             <span class="sov-money-prefix">$</span>
             <input type="number" class="sov-input-cell this-period-input"
-                name="{{ $namePrefix }}[this_period]" value="0.00" step="0.01" min="0" {{ $billingLocked ? 'disabled' : '' }}>
+                name="{{ $namePrefix }}[this_period]" value="{{ $thisPeriodValue }}" step="0.01" min="0" {{ $billingLocked ? 'disabled' : '' }}>
         </div>
     </td>
     <td class="sov-cell-input">
         <div class="sov-money-input">
             <span class="sov-money-prefix">$</span>
             <input type="number" class="sov-input-cell materials-input"
-                name="{{ $namePrefix }}[materials]" value="0.00" step="0.01" min="0" {{ $billingLocked ? 'disabled' : '' }}>
+                name="{{ $namePrefix }}[materials]" value="{{ $materialsValue }}" step="0.01" min="0" {{ $billingLocked ? 'disabled' : '' }}>
         </div>
     </td>
     <td class="sov-cell-progress">

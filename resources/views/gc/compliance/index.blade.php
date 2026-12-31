@@ -81,8 +81,68 @@
 
         </div>
 
+        {{-- Every subcontractor, including those with no documents yet --}}
+        <div class="gc-card overflow-hidden mb-4">
+            <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0">All Subcontractors</h6>
+                <span class="text-muted small">{{ $subcontractors->count() }} total</span>
+            </div>
+            <div class="table-responsive" style="max-height: 480px;">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light text-uppercase text-muted fw-bold border-bottom" style="position: sticky; top: 0; z-index: 1;">
+                        <tr>
+                            <th class="ps-4">Subcontractor</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Approved</th>
+                            <th class="text-center">Pending Review</th>
+                            <th class="text-center">Not Uploaded / Resubmit</th>
+                            <th class="text-center">Expired</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($subcontractors as $sub)
+                            @php
+                                $docs = $sub->complianceDocuments;
+                                $approved = $docs->where('status', 2)->count();
+                                $pending = $docs->where('status', 1)->count();
+                                $missing = $docs->whereIn('status', [0, 3])->count();
+                                $expired = $docs->filter->isExpired()->count();
+                                [$subStatus, $subColor] = match (true) {
+                                    $docs->isEmpty() => ['No documents', 'secondary'],
+                                    $expired > 0 => ['Expired document', 'danger'],
+                                    $approved === $docs->count() => ['Compliant', 'success'],
+                                    default => ['Incomplete', 'warning'],
+                                };
+                            @endphp
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark fs-7">{{ $sub->name }}</div>
+                                    <div class="text-muted fs-8">{{ $sub->email }}</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-{{ $subColor }}-subtle text-{{ $subColor }}-emphasis border">{{ $subStatus }}</span></td>
+                                <td class="text-center">{{ $approved }} of {{ $docs->count() }}</td>
+                                <td class="text-center">{{ $pending ?: '—' }}</td>
+                                <td class="text-center">{{ $missing ?: '—' }}</td>
+                                <td class="text-center">{{ $expired ?: '—' }}</td>
+                                <td class="pe-4 text-end">
+                                    @if ($docs->isNotEmpty())
+                                        <a href="{{ route('gc.compliance.index', ['user_id' => $sub->id]) }}#documents" class="btn btn-sm btn-light border fw-semibold">View documents</a>
+                                    @else
+                                        <button type="button" class="btn btn-sm btn-light border fw-semibold" data-bs-toggle="modal" data-bs-target="#requestDocModal">Request document</button>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-4">No subcontractors yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         {{-- Main Table Workspace --}}
-        <div class="gc-card overflow-hidden">
+        <div class="gc-card overflow-hidden" id="documents">
 
             <!-- Search & Filter Controls -->
             <div class="p-4 border-bottom bg-light">
@@ -259,7 +319,7 @@
                                         <td class="pe-4 text-end">
                                             <div class="d-flex justify-content-end gap-1">
                                                 @if ($doc->file_path)
-                                                    <a href="{{ Storage::url($doc->file_path) }}" target="_blank"
+                                                    <a href="{{ route('gc.compliance.view', $doc) }}" target="_blank"
                                                         class="btn btn-sm btn-light border text-info py-1 px-2"
                                                         title="View Document">
                                                         <i class="fa-solid fa-eye"></i>

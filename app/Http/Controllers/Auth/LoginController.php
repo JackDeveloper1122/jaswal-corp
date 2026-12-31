@@ -51,7 +51,7 @@ class LoginController extends Controller
         ]);
 
         if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']])) {
-            return redirect(RoleRedirect::dashboardUrl(auth()->user()));
+            return redirect()->intended(RoleRedirect::dashboardUrl(auth()->user()));
         } else {
             return redirect()->route('login')
                 ->with('error', 'Email-Address And Password Are Wrong.');

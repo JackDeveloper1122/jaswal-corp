@@ -1,12 +1,4 @@
 @php
-    $statusBadge = match ($rfi->status) {
-        'approved' => ['bg' => 'bg-success-subtle', 'text' => 'text-success-emphasis'],
-        'rejected' => ['bg' => 'bg-danger-subtle', 'text' => 'text-danger-emphasis'],
-        'responded' => ['bg' => 'bg-info-subtle', 'text' => 'text-info-emphasis'],
-        'under_review' => ['bg' => 'bg-primary-subtle', 'text' => 'text-primary-emphasis'],
-        default => ['bg' => 'bg-warning-subtle', 'text' => 'text-warning-emphasis'],
-    };
-    $statusLabel = $rfi->status === 'under_review' ? 'Under Review' : ucfirst($rfi->status);
     $searchKey = strtolower(implode(' ', array_filter([
         $rfi->rfi_number,
         $rfi->subject,
@@ -25,7 +17,7 @@
             @else
                 <span class="priority-badge priority-normal">Normal</span>
             @endif
-            <span class="badge {{ $statusBadge['bg'] }} {{ $statusBadge['text'] }} border ms-2">{{ $statusLabel }}</span>
+            <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border ms-2">{{ $rfi->status_label }}</span>
             @if ($rfi->routedUsers->isNotEmpty())
                 @php
                     $routedNames = $rfi->routedUsers->pluck('name');

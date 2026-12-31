@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\Notifier;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -25,14 +26,16 @@ class PaymentApplicationService
     }
 
     /**
-     * Not every role has an AOP "show" route (Subcontractor/Staff only have
-     * an index), so notification links fall back to the index for those.
+     * The GC and the subcontractor have a page per application; the other
+     * roles only have the list.
      */
     private function aopUrlFor(User $u, PaymentApplication $application): string
     {
-        return in_array($u->type, ['sub-contractor', 'staff'])
-            ? route("{$u->type}.aop.index")
-            : route("{$u->type}.aop.show", $application);
+        return match ($u->type) {
+            'gc' => route('gc.aop.show', $application),
+            'sub-contractor' => route('sub-contractor.aop.preview', $application),
+            default => route("{$u->type}.aop.index"),
+        };
     }
 
     public function createSubcontractorDraft(Project $project, User $subcontractor, ?Carbon $periodEnd = null, ?Carbon $periodStart = null): PaymentApplication
@@ -44,6 +47,7 @@ class PaymentApplicationService
 
         $budgetItems = ProjectBudget::where('project_id', $project->id)
             ->where('vendor_id', $subcontractor->id)
+            ->where('amount_sub_contractor', '>', 0)
             ->with('subItems')
             ->get();
 
@@ -61,12 +65,32 @@ class PaymentApplicationService
             'status' => 'draft',
         ]);
 
+        $this->buildSubcontractorItems($paymentApp, $budgetItems);
+
+        // NOTE: approved change orders are no longer attached here — GC
+        // approval (gc/ChangeOrderController::approve) now creates a real
+        // ProjectBudget line for the change order, so it's already included
+        // in $budgetItems above. Attaching it again here would double-count
+        // its amount in both the schedule of values and the net-change-orders
+        // summary.
+        $paymentApp->recalculateTotals();
+        $paymentApp->logAudit('created', null, 'Subcontractor payment application draft created');
+
+        return $paymentApp;
+    }
+
+    /**
+     * One zero-value line per budget line (or per sub-item when it is split),
+     * carrying forward what earlier applications already billed.
+     */
+    private function buildSubcontractorItems(PaymentApplication $paymentApp, Collection $budgetItems): void
+    {
         foreach ($budgetItems as $budget) {
             if ($budget->subItems->isNotEmpty()) {
                 foreach ($budget->subItems as $subItem) {
-                    $previousTotal = PaymentApplicationItem::whereHas('paymentApplication', function ($q) use ($project, $subcontractor, $paymentApp) {
-                        $q->where('project_id', $project->id)
-                            ->where('subcontractor_id', $subcontractor->id)
+                    $previousTotal = PaymentApplicationItem::whereHas('paymentApplication', function ($q) use ($paymentApp) {
+                        $q->where('project_id', $paymentApp->project_id)
+                            ->where('subcontractor_id', $paymentApp->subcontractor_id)
                             ->where('aop_type', 'subcontractor')
                             ->whereIn('status', ['submitted', 'under_review', 'approved', 'paid', 'finalized'])
                             ->where('id', '<', $paymentApp->id);
@@ -94,9 +118,9 @@ class PaymentApplicationService
                 continue;
             }
 
-            $previousTotal = PaymentApplicationItem::whereHas('paymentApplication', function ($q) use ($project, $subcontractor, $paymentApp) {
-                $q->where('project_id', $project->id)
-                    ->where('subcontractor_id', $subcontractor->id)
+            $previousTotal = PaymentApplicationItem::whereHas('paymentApplication', function ($q) use ($paymentApp) {
+                $q->where('project_id', $paymentApp->project_id)
+                    ->where('subcontractor_id', $paymentApp->subcontractor_id)
                     ->where('aop_type', 'subcontractor')
                     ->whereIn('status', ['submitted', 'under_review', 'approved', 'paid', 'finalized'])
                     ->where('id', '<', $paymentApp->id);
@@ -120,15 +144,42 @@ class PaymentApplicationService
             $item->calculate();
             $item->save();
         }
+    }
 
-        // NOTE: approved change orders are no longer attached here — GC
-        // approval (gc/ChangeOrderController::approve) now creates a real
-        // ProjectBudget line for the change order, so it's already included
-        // in $budgetItems above. Attaching it again here would double-count
-        // its amount in both the schedule of values and the net-change-orders
-        // summary.
+    /**
+     * Reopen a rejected (or draft) subcontractor application for changes. It
+     * keeps its number and history; the lines are rebuilt from the current
+     * budget and the old signed copy is dropped so it must be signed again.
+     */
+    public function reopenForChanges(PaymentApplication $paymentApp, ?Carbon $periodStart, ?Carbon $periodEnd): PaymentApplication
+    {
+        if (! $paymentApp->isSubcontractorAop() || ! $paymentApp->canEdit()) {
+            throw new \Exception('Only a rejected or draft application can be changed.');
+        }
+
+        $budgetItems = ProjectBudget::where('project_id', $paymentApp->project_id)
+            ->where('vendor_id', $paymentApp->subcontractor_id)
+            ->where('amount_sub_contractor', '>', 0)
+            ->with('subItems')
+            ->get();
+
+        $paymentApp->items()->delete();
+        $paymentApp->update([
+            'status' => 'draft',
+            'application_date' => now(),
+            'period_start' => $periodStart?->format('Y-m-d 00:00:00') ?? $paymentApp->period_start,
+            'period_end' => $periodEnd?->format('Y-m-d 23:59:59') ?? $paymentApp->period_end,
+            'original_contract_sum' => $budgetItems->sum('amount_sub_contractor'),
+            'pdf_path' => null,
+            'signed_pdf_path' => null,
+            'contractor_signed_at' => null,
+            'rejection_reason' => null,
+            'rejected_at' => null,
+        ]);
+
+        $this->buildSubcontractorItems($paymentApp, $budgetItems);
         $paymentApp->recalculateTotals();
-        $paymentApp->logAudit('created', null, 'Subcontractor payment application draft created');
+        $paymentApp->logAudit('modified', auth()->id(), 'Reopened for changes by the subcontractor.');
 
         return $paymentApp;
     }
@@ -287,7 +338,7 @@ class PaymentApplicationService
             $owners,
             "Payment Application Submitted — #{$paymentApp->application_number}",
             'A new payment application from your General Contractor is ready for your review.',
-            fn ($u) => route('owner.aop.show', $paymentApp),
+            fn ($u) => $this->aopUrlFor($u, $paymentApp),
             'fa-file-invoice-dollar'
         );
 
@@ -396,6 +447,19 @@ class PaymentApplicationService
         $paymentApp->logAudit('pdf_generated', auth()->id(), 'Payment application PDF generated — awaiting subcontractor signature.');
 
         return $paymentApp;
+    }
+
+    /** Save the optional second document sent with the signed copy (kept as is when none is uploaded). */
+    public function attachSupportingDocument(PaymentApplication $paymentApp, ?UploadedFile $file): void
+    {
+        if (! $file) {
+            return;
+        }
+
+        $paymentApp->update([
+            'supporting_document_path' => $file->store('payment-applications-supporting'),
+            'supporting_document_name' => $file->getClientOriginalName(),
+        ]);
     }
 
     /**

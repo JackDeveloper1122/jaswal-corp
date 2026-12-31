@@ -6,7 +6,7 @@
 
         <!-- Hero Section -->
         <div class="project-hero">
-            <img src="{{ $project->cover_image ? asset('storage/' . $project->cover_image) : asset('dashboard_assets/images/placeholder-project.png') }}"
+            <img src="{{ $project->cover_url }}"
                 alt="{{ $project->name }}">
             <div class="project-hero-overlay"></div>
 

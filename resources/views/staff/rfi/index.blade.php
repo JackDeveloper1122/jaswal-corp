@@ -20,7 +20,7 @@
         <div class="rfi-header">
             <h3>RFIs</h3>
             <div class="d-flex align-items-center gap-2">
-                <span class="pending-badge">{{ $rfis->where('status', 'pending')->count() }} Pending Response</span>
+                <span class="pending-badge">{{ $rfis->filter(fn ($r) => $r->isOpen())->count() }} Open</span>
                 <button type="button" class="btn btn-primary px-3 py-2 fw-semibold" data-bs-toggle="modal"
                     data-bs-target="#createRfiModal" style="background-color: #001867; border: none; border-radius: 8px;">
                     <i class="fa-solid fa-plus me-1"></i> Create New RFI
@@ -39,7 +39,7 @@
                             @else
                                 <span class="priority-badge priority-normal">Normal</span>
                             @endif
-                            <span class="badge bg-light text-dark border ms-2">{{ ucfirst($rfi->status) }}</span>
+                            <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border ms-2">{{ $rfi->status_label }}</span>
                             @if ($rfi->routedUsers->isNotEmpty())
                                 <span class="badge bg-info-subtle text-info-emphasis border ms-1">
                                     <i class="fa-solid fa-share-nodes me-1"></i> Routed to {{ $rfi->routedUsers->pluck('name')->implode(', ') }}

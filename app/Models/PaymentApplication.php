@@ -49,6 +49,8 @@ class PaymentApplication extends Model
         'payment_reference',
         'pdf_path',
         'signed_pdf_path',
+        'supporting_document_path',
+        'supporting_document_name',
         'document_uuid',
     ];
 

@@ -27,7 +27,7 @@
     <div class="rfi-card-wrapper">
         <div class="rfi-header">
             <h3>
-                <span class="pending-badge">{{ $rfis ? $rfis->where('status', 'pending')->count() : 0 }} Pending</span>
+                <span class="pending-badge">{{ $rfis ? $rfis->filter(fn ($r) => $r->isOpen())->count() : 0 }} Open</span>
             </h3>
 
             <div>
@@ -50,6 +50,7 @@
                             @else
                                 <span class="priority-badge priority-normal">Normal</span>
                             @endif
+                            <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border ms-2">{{ $rfi->status_label }}</span>
                         </div>
                         <h5 class="rfi-title">{{ $rfi->subject ?? $rfi->title }}</h5>
                         <p class="rfi-description">{{ Str::limit($rfi->message ?? $rfi->description, 120) }}</p>

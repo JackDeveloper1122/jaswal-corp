@@ -43,7 +43,9 @@ if grep -q '^database/migrations/' "$in/.deploy/files.txt"; then
             | gzip > "$HOME/db-backups/$ts.sql.gz"
         ls -1t "$HOME"/db-backups/*.sql.gz | tail -n +11 | xargs -r rm -f
     fi
-    php artisan migrate --force
+    # Only the new migrations: most live tables were made by hand and are not in the migrations table,
+    # so a plain "migrate" would try to create them again.
+    while read -r m; do php artisan migrate --force --path="$m" </dev/null; done < <(grep '^database/migrations/' "$in/.deploy/files.txt")
     migrated=" · migrated (db backup ~/db-backups/$ts.sql.gz)"
 fi
 

@@ -257,6 +257,11 @@
                                     <a href="{{ route('staff.aop.download-pdf', $app) }}" class="btn btn-sm btn-light text-dark border" title="Download PDF">
                                         <i class="fa-solid fa-download"></i>
                                     </a>
+                                        @if ($app->supporting_document_path)
+                                            <a href="{{ route('payment-applications.supporting-document', $app) }}" class="btn btn-sm btn-light text-dark border" title="Second document: {{ $app->supporting_document_name }}">
+                                                <i class="fa-solid fa-paperclip"></i>
+                                            </a>
+                                        @endif
 
                                     <a href="{{ route('payment-applications.discussion.show', $app) }}" class="btn btn-sm btn-light text-secondary border" title="Discussion">
                                         <i class="fa-solid fa-comments"></i>

@@ -46,21 +46,8 @@ class ApplicationPaymentController extends Controller
             return redirect()->route('owner.aop.index')->with('error', 'Unauthorized or invalid application type.');
         }
 
-        $application->load([
-            'project',
-            'items.projectBudget',
-            'changeOrders.changeOrder',
-            'approvedBy',
-        ]);
-
-        $pageTitle = 'Owner AOP #'.$application->application_number;
-        $description = 'Review Prime Contract Application for Project: '.($application->project->name ?? 'N/A');
-
-        return view('owner.aop.show', compact(
-            'application',
-            'pageTitle',
-            'description'
-        ));
+        // There is no separate page per application: the list has the PDF and the approve/reject actions.
+        return redirect()->route('owner.aop.index');
     }
 
     public function viewPdf(PaymentApplication $application)

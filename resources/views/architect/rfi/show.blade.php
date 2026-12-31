@@ -121,6 +121,7 @@
         <div>
             <h4>RFI Response: #{{ $rfi->rfi_number }}</h4>
             <p>{{ $rfi->subject }} &middot; {{ $rfi->project->name ?? 'N/A' }}</p>
+            <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border mt-1">{{ $rfi->status_label }}</span>
         </div>
         <a href="{{ route('architect.rfis.index') }}" class="btn-close-custom" title="Close">
             <i class="fa-solid fa-xmark"></i>
@@ -161,24 +162,9 @@
 
         <div class="message-meta">
             <span>{{ $rfi->created_at->format('M d, Y \a\t g:i A') }}</span>
-            @if($rfi->attachments && $rfi->attachments->count() > 0)
-                <span class="text-primary fw-semibold">
-                    <i class="fa-solid fa-paperclip me-1"></i> {{ $rfi->attachments->count() }} attachment(s)
-                </span>
-            @endif
         </div>
 
-        @if($rfi->attachments && $rfi->attachments->count() > 0)
-            <div class="mt-2 pt-2 border-top">
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach($rfi->attachments as $attachment)
-                        <a href="{{ route('architect.rfis.download-attachment', $attachment) }}" class="badge bg-light text-dark border p-2 text-decoration-none">
-                            <i class="fa-solid fa-file me-1 text-primary"></i> {{ $attachment->file_name }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        @endif
+        @include('partials.attachment-list', ['files' => $rfi->originalAttachments(), 'downloadRoute' => 'architect.rfis.download-attachment'])
     </div>
 
     {{-- Thread Replies --}}
@@ -197,6 +183,8 @@
             <div class="message-meta">
                 <span>{{ $reply->created_at->format('M d, Y \a\t g:i A') }}</span>
             </div>
+
+            @include('partials.attachment-list', ['files' => $rfi->attachmentsForReply($reply), 'downloadRoute' => 'architect.rfis.download-attachment'])
         </div>
     @endforeach
 

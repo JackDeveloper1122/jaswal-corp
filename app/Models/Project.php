@@ -20,6 +20,18 @@ class Project extends Model
         'owner_contract_date' => 'date',
     ];
 
+    public function getCoverUrlAttribute(): string
+    {
+        return $this->cover_image
+            ? route('media', $this->cover_image)
+            : asset('dashboard_assets/images/placeholder-project.svg');
+    }
+
+    public function photos()
+    {
+        return $this->hasMany(ProjectPhoto::class);
+    }
+
     public function teams()
     {
         return $this->hasMany(ProjectTeam::class);

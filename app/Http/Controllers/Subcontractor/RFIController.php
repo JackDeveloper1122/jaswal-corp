@@ -172,6 +172,7 @@ class RFIController extends Controller
 
                     RfiAttachment::create([
                         'rfi_id' => $rfi->id,
+                        'rfi_reply_id' => $reply->id,
                         'uploaded_by' => auth()->id(),
                         'file_name' => $fileName,
                         'file_path' => $filePath,

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\GroupsAttachmentsByReply;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Rfi extends Model
 {
-    use HasFactory;
+    use HasFactory, GroupsAttachmentsByReply;
+
+    public const OPEN_STATUSES = ['pending', 'under_review'];
 
     protected $table = 'rfis';
 
@@ -32,6 +35,39 @@ class Rfi extends Model
         'responded_at' => 'datetime',
         'routed_at' => 'datetime',
     ];
+
+    protected function replyKeyName(): string
+    {
+        return 'rfi_reply_id';
+    }
+
+    public function isOpen(): bool
+    {
+        return in_array($this->status, self::OPEN_STATUSES, true);
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'pending' => 'Open',
+            'under_review' => 'Open – Under Review',
+            'responded' => 'Responded',
+            'approved' => 'Closed – Approved',
+            'rejected' => 'Closed – Rejected',
+            default => ucfirst($this->status),
+        };
+    }
+
+    public function getStatusColorAttribute(): string
+    {
+        return match ($this->status) {
+            'approved' => 'success',
+            'rejected' => 'danger',
+            'responded' => 'info',
+            'closed' => 'secondary',
+            default => 'warning',
+        };
+    }
 
     public function project()
     {

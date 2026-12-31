@@ -573,8 +573,9 @@
                                 @endif
                             </div>
                             @if ($isCompliant)
-                                <a href="{{ route('sub-contractor.aop.create', $project) }}" class="aop-cta-btn">
-                                    {{ $project->latest_application ? 'Continue' : 'Create Application' }}
+                                @php $rejectedApp = $project->latest_application?->status === 'rejected' ? $project->latest_application : null; @endphp
+                                <a href="{{ $rejectedApp ? route('sub-contractor.aop.edit', $rejectedApp) : route('sub-contractor.aop.create', $project) }}" class="aop-cta-btn">
+                                    {{ $rejectedApp ? 'Edit & Resubmit' : ($project->latest_application ? 'Continue' : 'Create Application') }}
                                     <i class="fa-solid fa-arrow-right fs-2xs"></i>
                                 </a>
                             @else

@@ -83,7 +83,7 @@
                                                 </p>
                                                 <p class="small text-muted mb-0">SVG, PNG, JPG or GIF (max. 5MB)</p>
                                             </div>
-                                            <input type="file" name="cover_image" id="cover_image_input"
+                                            <input type="file" name="cover_image" data-shrink-image id="cover_image_input"
                                                 class="position-absolute top-0 start-0 opacity-0 w-100 h-100 cursor-pointer"
                                                 accept="image/*">
                                         </div>
@@ -534,6 +534,7 @@
             </div>
         </div>
     </template>
+    <script src="{{ asset('dashboard_assets/js/image-resize.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script>
         $(document).ready(function() {

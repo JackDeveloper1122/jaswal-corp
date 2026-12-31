@@ -29,7 +29,7 @@ class DashboardController extends Controller
             ->sum('current_payment_due');
 
         $aopAwaitingAction = PaymentApplication::where('subcontractor_id', $userId)
-            ->whereIn('status', ['draft', 'pending_signature'])
+            ->whereIn('status', ['draft', 'pending_signature', 'rejected'])
             ->count();
         $rfiOpenCount = Rfi::where('subcontractor_id', $userId)
             ->whereIn('status', ['pending', 'under_review'])
@@ -85,7 +85,7 @@ class DashboardController extends Controller
                     'icon' => 'fa-circle-question',
                     'color' => $rfi->status === 'responded' ? 'success' : 'danger',
                     'title' => $rfi->rfi_number.' — '.($rfi->project->name ?? 'Unknown Project'),
-                    'meta' => ucfirst($rfi->status),
+                    'meta' => $rfi->status_label,
                     'amount' => null,
                     'url' => route('sub-contractor.rfis.index'),
                     'created_at' => $rfi->created_at,

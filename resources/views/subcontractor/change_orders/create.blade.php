@@ -140,123 +140,64 @@
                         style="background-color: #0d1b44; width: 28px; height: 28px; font-size: 13px;">3</span>
                     Cost Breakdown Schedule
                 </h5>
-                <button type="button" id="addCoItemBtn" class="btn btn-sm fw-bold px-3" 
-                    style="background-color: #eef4ff; color: #3b5998; border: 1px solid #d0dfff;">
-                    <i class="fa-solid fa-plus me-1"></i> Add Line Item
-                </button>
             </div>
 
             <div class="card-body p-4 pt-0">
-                <div id="co-items-table-wrap">
-                <div class="row g-0 px-3 py-2 fw-bold text-muted small mb-3 align-items-center"
-                    style="background-color: #f8f9fa; border-radius: 4px; font-size: 11px; text-transform: uppercase;">
-                    <div class="col-md-1 text-center">Item</div>
-                    <div class="col-md-3">Description</div>
-                    <div class="col-md-1 text-center">Qty</div>
-                    <div class="col-md-1 text-center">Unit</div>
-                    <div class="col-md-2 text-end">Labor ($)</div>
-                    <div class="col-md-2 text-end">Material ($)</div>
-                    <div class="col-md-2 text-end">Sub ($)</div>
-                </div>
+                @php
+                    $costSections = [
+                        'labor_cost' => ['title' => 'Labor', 'add' => 'Add labor line'],
+                        'material_cost' => ['title' => 'Material', 'add' => 'Add material line'],
+                        'subcontract_cost' => ['title' => 'Subcontract / Other', 'add' => 'Add subcontract line'],
+                    ];
+                    // After a failed submit, put each line back in the section it came from.
+                    $oldItems = collect(old('items', []))
+                        ->groupBy(fn ($item) => collect($costSections)->keys()->first(fn ($field) => array_key_exists($field, $item)) ?? 'labor_cost');
+                    $rowIndex = 0;
+                @endphp
 
-                <!-- Dynamic Items Container -->
-                <div id="coItemsContainer">
-                    @if(old('items'))
-                        @foreach(old('items') as $index => $item)
-                            <div class="mb-3 border-bottom pb-3 co-item-row">
-                                <div class="row g-2 px-3 align-items-center co-item-fields">
-                                <div class="col-md-1 text-center fw-bold text-muted row-number">{{ $index + 1 }}</div>
-                                <div class="col-md-3">
-                                    <input type="text" name="items[{{ $index }}][description]" class="form-control mb-0" required
-                                        value="{{ $item['description'] ?? '' }}" placeholder="Task description...">
-                                </div>
-                                <div class="col-md-1">
-                                    <input type="number" step="1" min="1" name="items[{{ $index }}][qty]" class="form-control mb-0 text-center item-qty"
-                                        value="{{ $item['qty'] ?? 1 }}" required>
-                                </div>
-                                <div class="col-md-1">
-                                    <input type="text" name="items[{{ $index }}][unit]" class="form-control mb-0 text-center"
-                                        value="{{ $item['unit'] ?? 'LS' }}" placeholder="LS">
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted">$</span>
-                                        <input type="number" step="0.01" min="0" name="items[{{ $index }}][labor_cost]" class="form-control text-end item-labor cost-input font-monospace"
-                                            value="{{ $item['labor_cost'] ?? '0.00' }}" style="background-color: #f0f7ff;">
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted">$</span>
-                                        <input type="number" step="0.01" min="0" name="items[{{ $index }}][material_cost]" class="form-control text-end item-material cost-input font-monospace"
-                                            value="{{ $item['material_cost'] ?? '0.00' }}" style="background-color: #f0f7ff;">
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white text-muted">$</span>
-                                        <input type="number" step="0.01" min="0" name="items[{{ $index }}][subcontract_cost]" class="form-control text-end item-subcontract cost-input font-monospace"
-                                            value="{{ $item['subcontract_cost'] ?? '0.00' }}" style="background-color: #f0f7ff;">
-                                    </div>
-                                </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center mt-2 px-3 py-1 bg-light rounded">
-                                    <span class="small text-muted fw-bold">Line Total: <span class="text-dark item-total-cell">$0.00</span></span>
-                                    <button type="button" class="btn btn-link text-danger p-0 remove-row-btn">
-                                        <i class="fa-solid fa-trash-can me-1"></i> Delete Row
-                                    </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    @else
-                        <!-- Initial Default Row -->
-                        <div class="mb-3 border-bottom pb-3 co-item-row">
-                            <div class="row g-2 px-3 align-items-center co-item-fields">
-                            <div class="col-md-1 text-center fw-bold text-muted row-number">1</div>
-                            <div class="col-md-3">
-                                <input type="text" name="items[0][description]" class="form-control mb-0" required
-                                    placeholder="Task description...">
-                            </div>
-                            <div class="col-md-1">
-                                <input type="number" step="1" min="1" name="items[0][qty]" class="form-control mb-0 text-center item-qty"
-                                    value="1" required>
-                            </div>
-                            <div class="col-md-1">
-                                <input type="text" name="items[0][unit]" class="form-control mb-0 text-center"
-                                    placeholder="LS" value="LS">
-                            </div>
-                            <div class="col-md-2">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white text-muted">$</span>
-                                    <input type="number" step="0.01" min="0" name="items[0][labor_cost]" class="form-control text-end item-labor cost-input font-monospace"
-                                        value="0.00" style="background-color: #f0f7ff;">
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white text-muted">$</span>
-                                    <input type="number" step="0.01" min="0" name="items[0][material_cost]" class="form-control text-end item-material cost-input font-monospace"
-                                        value="0.00" style="background-color: #f0f7ff;">
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white text-muted">$</span>
-                                    <input type="number" step="0.01" min="0" name="items[0][subcontract_cost]" class="form-control text-end item-subcontract cost-input font-monospace"
-                                        value="0.00" style="background-color: #f0f7ff;">
-                                </div>
-                            </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-2 px-3 py-1 bg-light rounded">
-                                <span class="small text-muted fw-bold">Line Total: <span class="text-dark item-total-cell">$0.00</span></span>
-                                <button type="button" class="btn btn-link text-danger p-0 remove-row-btn" disabled>
-                                    <i class="fa-solid fa-trash-can me-1"></i> Delete Row
-                                </button>
-                            </div>
+                @foreach ($costSections as $costField => $section)
+                    @php
+                        $rows = $oldItems->get($costField, collect($costField === 'subcontract_cost' || old('items') ? [] : [[]]));
+                    @endphp
+                    <div class="co-section mb-4" data-cost-field="{{ $costField }}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold text-dark mb-0">{{ $section['title'] }}</h6>
+                            <button type="button" class="btn btn-sm fw-bold px-3 add-row-btn"
+                                style="background-color: #eef4ff; color: #3b5998; border: 1px solid #d0dfff;">
+                                <i class="fa-solid fa-plus me-1"></i> {{ $section['add'] }}
+                            </button>
                         </div>
-                    @endif
-                </div>
-                </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" style="min-width: 760px;">
+                                <thead class="table-light">
+                                    <tr class="text-uppercase text-muted" style="font-size: 11px;">
+                                        <th class="text-center" style="width: 50px;">#</th>
+                                        <th>Description</th>
+                                        <th class="text-center" style="width: 100px;">Qty</th>
+                                        <th class="text-center" style="width: 90px;">Unit</th>
+                                        <th class="text-end" style="width: 150px;">Unit Cost ($)</th>
+                                        <th class="text-end" style="width: 150px;">Total</th>
+                                        <th style="width: 44px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($rows as $item)
+                                        @include('subcontractor.change_orders._cost_row', ['index' => $rowIndex++])
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td colspan="5" class="text-end text-muted small text-uppercase">{{ $section['title'] }} total</td>
+                                        <td class="text-end font-monospace text-dark section-total">$0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <template class="co-row-template">@include('subcontractor.change_orders._cost_row', ['index' => 'INDEX', 'item' => []])</template>
+                    </div>
+                @endforeach
+                <div id="coItemsError" class="alert alert-danger d-none" role="alert">Add at least one line with a description and a cost.</div>
 
                 <!-- Cost Totals Summary -->
                 <div class="row justify-content-end mt-4 pt-3 border-top">
@@ -284,16 +225,6 @@
                                         class="form-control text-end font-monospace" value="{{ old('profit_pct', '5.0') }}">
                                     <span class="input-group-text">%</span>
                                     <span class="input-group-text font-monospace fw-bold bg-white" id="profitValDisp">$0.00</span>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="small text-muted fw-bold">Bond / Insurance %</span>
-                                <div class="input-group input-group-sm w-50">
-                                    <input type="number" step="0.5" min="0" name="bond_pct" id="bond_pct" 
-                                        class="form-control text-end font-monospace" value="{{ old('bond_pct', '0.0') }}">
-                                    <span class="input-group-text">%</span>
-                                    <span class="input-group-text font-monospace fw-bold bg-white" id="bondValDisp">$0.00</span>
                                 </div>
                             </div>
 
@@ -352,18 +283,12 @@
                             id="revisedContractDisp" value="${{ number_format($originalContractAmount + $previousApprovedAmount, 2) }}">
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="days_requested" class="form-label small fw-bold text-uppercase text-muted">Days Added / (Deducted)</label>
-                        <input type="number" name="days_requested" id="days_requested" class="form-control font-monospace @error('days_requested') is-invalid @enderror" 
-                            value="{{ old('days_requested', 0) }}" placeholder="0">
+                    <div class="col-md-3">
+                        <label for="days_requested" class="form-label small fw-bold text-uppercase text-muted">Days to Complete</label>
+                        <input type="number" name="days_requested" id="days_requested" min="0" step="1" required
+                            class="form-control font-monospace @error('days_requested') is-invalid @enderror"
+                            value="{{ old('days_requested', 0) }}">
                         @error('days_requested') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="new_completion_date" class="form-label small fw-bold text-uppercase text-muted">Est. New Completion Date</label>
-                        <input type="date" name="new_completion_date" id="new_completion_date" class="form-control @error('new_completion_date') is-invalid @enderror"
-                            value="{{ old('new_completion_date') }}">
-                        @error('new_completion_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>
             </div>
@@ -414,130 +339,76 @@
     </form>
 </div>
 
-<!-- Dynamic Row Template -->
-<template id="co-row-template">
-    <div class="mb-3 border-bottom pb-3 co-item-row">
-        <div class="row g-2 px-3 align-items-center co-item-fields">
-        <div class="col-md-1 text-center fw-bold text-muted row-number">INDEX</div>
-        <div class="col-md-3">
-            <input type="text" name="items[INDEX][description]" class="form-control mb-0" required placeholder="Task description...">
-        </div>
-        <div class="col-md-1">
-            <input type="number" step="1" min="1" name="items[INDEX][qty]" class="form-control mb-0 text-center item-qty" value="1" required>
-        </div>
-        <div class="col-md-1">
-            <input type="text" name="items[INDEX][unit]" class="form-control mb-0 text-center" placeholder="LS" value="LS">
-        </div>
-        <div class="col-md-2">
-            <div class="input-group">
-                <span class="input-group-text bg-white text-muted">$</span>
-                <input type="number" step="0.01" min="0" name="items[INDEX][labor_cost]" class="form-control text-end item-labor cost-input font-monospace" value="0.00" style="background-color: #f0f7ff;">
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="input-group">
-                <span class="input-group-text bg-white text-muted">$</span>
-                <input type="number" step="0.01" min="0" name="items[INDEX][material_cost]" class="form-control text-end item-material cost-input font-monospace" value="0.00" style="background-color: #f0f7ff;">
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="input-group">
-                <span class="input-group-text bg-white text-muted">$</span>
-                <input type="number" step="0.01" min="0" name="items[INDEX][subcontract_cost]" class="form-control text-end item-subcontract cost-input font-monospace" value="0.00" style="background-color: #f0f7ff;">
-            </div>
-        </div>
-        </div>
-        <div class="d-flex justify-content-between align-items-center mt-2 px-3 py-1 bg-light rounded">
-            <span class="small text-muted fw-bold">Line Total: <span class="text-dark item-total-cell">$0.00</span></span>
-            <button type="button" class="btn btn-link text-danger p-0 remove-row-btn">
-                <i class="fa-solid fa-trash-can me-1"></i> Delete Row
-            </button>
-        </div>
-    </div>
-</template>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    let rowIndex = {{ old('items') ? count(old('items')) : 1 }};
-    const origContract = {{ $originalContractAmount }};
-    const prevApproved = {{ $previousApprovedAmount }};
+    let nextIndex = {{ $rowIndex }};
+    const origContract = {{ (float) $originalContractAmount }};
+    const prevApproved = {{ (float) $previousApprovedAmount }};
+    const form = document.getElementById('jaswalCoForm');
+    const byId = id => document.getElementById(id);
+    const num = el => parseFloat(el.value) || 0;
+    // Work in whole cents so the lines always add up to the totals shown.
+    const cents = value => Math.round((value + Number.EPSILON) * 100) / 100;
+    const money = value => '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const container = document.getElementById('coItemsContainer');
-    const addBtn = document.getElementById('addCoItemBtn');
-
-    addBtn.addEventListener('click', function () {
-        const template = document.getElementById('co-row-template').innerHTML;
-        const newRowHtml = template.replace(/INDEX/g, rowIndex);
-        container.insertAdjacentHTML('beforeend', newRowHtml);
-        rowIndex++;
-        updateRowNumbers();
-        calculateTotals();
-    });
-
-    container.addEventListener('click', function (e) {
-        if (e.target.closest('.remove-row-btn')) {
-            const row = e.target.closest('.co-item-row');
-            if (document.querySelectorAll('.co-item-row').length > 1) {
-                row.remove();
-                updateRowNumbers();
-                calculateTotals();
-            }
+    form.addEventListener('click', function (e) {
+        const add = e.target.closest('.add-row-btn');
+        const remove = e.target.closest('.remove-row-btn');
+        if (add) {
+            const section = add.closest('.co-section');
+            section.querySelector('tbody').insertAdjacentHTML('beforeend',
+                section.querySelector('.co-row-template').innerHTML.replace(/INDEX/g, nextIndex++));
+            section.querySelector('tbody tr:last-child .item-desc').focus();
         }
+        if (remove) remove.closest('.co-item-row').remove();
+        if (add || remove) calculateTotals();
     });
 
-    document.getElementById('jaswalCoForm').addEventListener('input', function (e) {
-        if (e.target.classList.contains('cost-input') ||
-            e.target.classList.contains('item-qty') ||
-            ['overhead_pct', 'profit_pct', 'bond_pct', 'tax_amount'].includes(e.target.id)) {
-            calculateTotals();
+    form.addEventListener('input', calculateTotals);
+
+    form.addEventListener('submit', function (e) {
+        const rows = [...form.querySelectorAll('.co-item-row')];
+        const isBlank = row => !row.querySelector('.item-desc').value.trim() && num(row.querySelector('.item-cost')) === 0;
+        const hasLine = rows.some(row => !isBlank(row));
+        byId('coItemsError').classList.toggle('d-none', hasLine);
+        if (!hasLine) {
+            e.preventDefault();
+            byId('coItemsError').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
         }
+        rows.filter(isBlank).forEach(row => row.remove());
     });
-
-    function updateRowNumbers() {
-        const rows = document.querySelectorAll('.co-item-row');
-        rows.forEach((row, idx) => {
-            row.querySelector('.row-number').textContent = idx + 1;
-            const removeBtn = row.querySelector('.remove-row-btn');
-            removeBtn.disabled = (rows.length === 1);
-        });
-    }
 
     function calculateTotals() {
-        let directSubtotal = 0;
+        let subtotal = 0;
 
-        document.querySelectorAll('.co-item-row').forEach(row => {
-            const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
-            const labor = parseFloat(row.querySelector('.item-labor').value) || 0;
-            const material = parseFloat(row.querySelector('.item-material').value) || 0;
-            const subcontract = parseFloat(row.querySelector('.item-subcontract').value) || 0;
-
-            const rowTotal = qty * (labor + material + subcontract);
-            row.querySelector('.item-total-cell').textContent = '$' + rowTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            directSubtotal += rowTotal;
+        form.querySelectorAll('.co-section').forEach(section => {
+            let sectionTotal = 0;
+            section.querySelectorAll('.co-item-row').forEach((row, i) => {
+                const cost = num(row.querySelector('.item-cost'));
+                const total = cents(num(row.querySelector('.item-qty')) * cost);
+                row.querySelector('.row-number').textContent = i + 1;
+                row.querySelector('.item-total').textContent = money(total);
+                row.querySelector('.item-desc').required = cost > 0;
+                sectionTotal += total;
+            });
+            section.querySelector('.section-total').textContent = money(cents(sectionTotal));
+            subtotal += sectionTotal;
         });
 
-        const overheadPct = (parseFloat(document.getElementById('overhead_pct').value) || 0) / 100;
-        const profitPct = (parseFloat(document.getElementById('profit_pct').value) || 0) / 100;
-        const bondPct = (parseFloat(document.getElementById('bond_pct').value) || 0) / 100;
-        const taxAmt = parseFloat(document.getElementById('tax_amount').value) || 0;
+        subtotal = cents(subtotal);
+        const overhead = cents(subtotal * num(byId('overhead_pct')) / 100);
+        const profit = cents((subtotal + overhead) * num(byId('profit_pct')) / 100);
+        const grandTotal = cents(subtotal + overhead + profit + num(byId('tax_amount')));
 
-        const overheadVal = directSubtotal * overheadPct;
-        const profitVal = (directSubtotal + overheadVal) * profitPct;
-        const bondVal = (directSubtotal + overheadVal + profitVal) * bondPct;
-
-        const grandTotal = directSubtotal + overheadVal + profitVal + bondVal + taxAmt;
-        const newRevisedContract = origContract + prevApproved + grandTotal;
-
-        document.getElementById('directSubtotalDisp').textContent = '$' + directSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('overheadValDisp').textContent = '$' + overheadVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('profitValDisp').textContent = '$' + profitVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('bondValDisp').textContent = '$' + bondVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('grandTotalDisp').textContent = '$' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('thisChangeDisp').value = '$' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('revisedContractDisp').value = '$' + newRevisedContract.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        byId('directSubtotalDisp').textContent = money(subtotal);
+        byId('overheadValDisp').textContent = money(overhead);
+        byId('profitValDisp').textContent = money(profit);
+        byId('grandTotalDisp').textContent = money(grandTotal);
+        byId('thisChangeDisp').value = money(grandTotal);
+        byId('revisedContractDisp').value = money(origContract + prevApproved + grandTotal);
     }
 
-    updateRowNumbers();
     calculateTotals();
 });
 </script>

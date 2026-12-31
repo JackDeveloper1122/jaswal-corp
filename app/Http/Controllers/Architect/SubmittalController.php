@@ -75,7 +75,7 @@ class SubmittalController extends Controller
         try {
             DB::beginTransaction();
 
-            SubmittalReply::create([
+            $reply = SubmittalReply::create([
                 'submittal_id' => $submittal->id,
                 'user_id' => auth()->id(),
                 'message' => $request->message,
@@ -90,6 +90,7 @@ class SubmittalController extends Controller
 
                     SubmittalAttachment::create([
                         'submittal_id' => $submittal->id,
+                        'submittal_reply_id' => $reply->id,
                         'uploaded_by' => auth()->id(),
                         'file_name' => $fileName,
                         'file_path' => $filePath,
@@ -119,6 +120,7 @@ class SubmittalController extends Controller
 
             $recipients = $submittal->routedUsers()->get()
                 ->push($submittal->subcontractor)
+                ->push($submittal->project?->creator)
                 ->filter()
                 ->unique('id')
                 ->reject(fn ($u) => $u->id === auth()->id());

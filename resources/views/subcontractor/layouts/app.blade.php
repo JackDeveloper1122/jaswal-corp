@@ -38,6 +38,9 @@
                             <h1> {{ $pageTitle ?? 'Good morning, ' . Auth::user()->name }}</h1>
                             <p>{{ $description ?? '' }}</p>
                         </div>
+                        @if (session('link_notice'))
+                            <div class="alert alert-info border-0 shadow-sm mb-4" role="alert">{{ session('link_notice') }}</div>
+                        @endif
                         @yield('content')
                     </div>
                 </main>

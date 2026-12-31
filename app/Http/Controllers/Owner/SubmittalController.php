@@ -49,7 +49,9 @@ class SubmittalController extends Controller
         $pageTitle = 'Submittal: #'.$submittal->submittal_number;
         $description = $submittal->subject;
 
-        return view('owner.submittal.show', compact('pageTitle', 'description', 'submittal'));
+        $canDecide = $submittal->canDecide(auth()->id());
+
+        return view('owner.submittal.show', compact('pageTitle', 'description', 'submittal', 'canDecide'));
     }
 
     public function storeReply(Request $request, Submittal $submittal)
@@ -62,15 +64,25 @@ class SubmittalController extends Controller
             return redirect()->back()->with('error', 'This submittal has already been decided and is closed for further replies.');
         }
 
-        $request->validate([
+        $canDecide = $submittal->canDecide(auth()->id());
+
+        $rules = [
             'message' => 'required|string',
             'attachments.*' => 'nullable|file|max:10240',
-        ]);
+        ];
+
+        if ($canDecide) {
+            // Leave blank for a plain comment, or pick a status to record the official decision.
+            $rules['status'] = 'nullable|in:approved,approved_as_noted,revise_and_resubmit,rejected';
+        }
+
+        $request->validate($rules);
+        $decided = $canDecide && $request->filled('status');
 
         try {
             DB::beginTransaction();
 
-            SubmittalReply::create([
+            $reply = SubmittalReply::create([
                 'submittal_id' => $submittal->id,
                 'user_id' => auth()->id(),
                 'message' => $request->message,
@@ -85,6 +97,7 @@ class SubmittalController extends Controller
 
                     SubmittalAttachment::create([
                         'submittal_id' => $submittal->id,
+                        'submittal_reply_id' => $reply->id,
                         'uploaded_by' => auth()->id(),
                         'file_name' => $fileName,
                         'file_path' => $filePath,
@@ -100,25 +113,34 @@ class SubmittalController extends Controller
                 }
             }
 
+            if ($decided) {
+                $submittal->update([
+                    'status' => $request->status,
+                    'responded_by' => auth()->id(),
+                    'responded_at' => now(),
+                ]);
+            }
+
             DB::commit();
 
             $recipients = $submittal->routedUsers()->get()
                 ->push($submittal->subcontractor)
+                ->push($submittal->project?->creator)
                 ->filter()
                 ->unique('id')
                 ->reject(fn ($u) => $u->id === auth()->id());
 
             Notifier::send(
                 $recipients,
-                "New Reply on Submittal #{$submittal->submittal_number}",
+                $decided ? "Submittal #{$submittal->submittal_number} Decision: ".ucwords(str_replace('_', ' ', $request->status)) : "New Reply on Submittal #{$submittal->submittal_number}",
                 Str::limit($request->message, 100),
                 fn ($u) => route("{$u->type}.submittals.show", $submittal),
-                'fa-comment-dots',
-                'info',
+                $decided ? 'fa-circle-check' : 'fa-comment-dots',
+                $decided ? (in_array($request->status, ['rejected', 'revise_and_resubmit']) ? 'warning' : 'success') : 'info',
                 $newAttachments
             );
 
-            return redirect()->back()->with('success', 'Response posted successfully!');
+            return redirect()->back()->with('success', $decided ? 'Decision recorded successfully!' : 'Response posted successfully!');
 
         } catch (\Exception $e) {
             DB::rollBack();

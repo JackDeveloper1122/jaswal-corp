@@ -71,24 +71,9 @@
 
         <div class="message-meta">
             <span>{{ $submittal->created_at->format('M d, Y \a\t g:i A') }}</span>
-            @if($submittal->attachments && $submittal->attachments->count() > 0)
-                <span class="text-primary fw-semibold">
-                    <i class="fa-solid fa-paperclip me-1"></i> {{ $submittal->attachments->count() }} attachment(s)
-                </span>
-            @endif
         </div>
 
-        @if($submittal->attachments && $submittal->attachments->count() > 0)
-            <div class="mt-2 pt-2 border-top">
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach($submittal->attachments as $attachment)
-                        <a href="{{ route('architect.submittals.download-attachment', $attachment) }}" class="badge bg-light text-dark border p-2 text-decoration-none">
-                            <i class="fa-solid fa-file me-1 text-primary"></i> {{ $attachment->file_name }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        @endif
+        @include('partials.attachment-list', ['files' => $submittal->originalAttachments(), 'downloadRoute' => 'architect.submittals.download-attachment'])
     </div>
 
     {{-- Thread Replies --}}
@@ -107,6 +92,8 @@
             <div class="message-meta">
                 <span>{{ $reply->created_at->format('M d, Y \a\t g:i A') }}</span>
             </div>
+
+            @include('partials.attachment-list', ['files' => $submittal->attachmentsForReply($reply), 'downloadRoute' => 'architect.submittals.download-attachment'])
         </div>
     @endforeach
 

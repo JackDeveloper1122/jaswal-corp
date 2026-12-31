@@ -44,7 +44,8 @@ class ComplianceController extends Controller
 
     $complianceDocs = $query->paginate(15)->withQueryString();
 
-    $subcontractors = User::where('type', 'sub-contractor')
+    $subcontractors = User::with('complianceDocuments')
+        ->where('type', 'sub-contractor')
         ->orderBy('name', 'asc')
         ->get();
 
@@ -177,6 +178,16 @@ class ComplianceController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Failed to update document status: '.$e->getMessage());
         }
+    }
+
+    /** Open the document in the browser. */
+    public function view(UserComplianceDocument $compliance)
+    {
+        if (! $compliance->file_path || ! Storage::disk('public')->exists($compliance->file_path)) {
+            return redirect()->back()->with('error', 'The requested file could not be found on the server.');
+        }
+
+        return Storage::disk('public')->response($compliance->file_path);
     }
 
     public function download(UserComplianceDocument $compliance)

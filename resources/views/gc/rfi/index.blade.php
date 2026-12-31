@@ -84,11 +84,11 @@
                     <label>Status</label>
                     <select class="form-select" id="statusFilter">
                         <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="under_review">Under Review</option>
+                        <option value="pending">Open</option>
+                        <option value="under_review">Open – Under Review</option>
                         <option value="responded">Responded</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
+                        <option value="approved">Closed – Approved</option>
+                        <option value="rejected">Closed – Rejected</option>
                     </select>
                 </div>
                 <div class="col-md-2">

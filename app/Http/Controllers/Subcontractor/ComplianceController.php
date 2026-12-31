@@ -88,6 +88,16 @@ class ComplianceController extends Controller
         return redirect()->back()->with('success', 'Document updated successfully.');
     }
 
+    public function file(UserComplianceDocument $compliance)
+    {
+        abort_if($compliance->user_id !== Auth::id(), 403);
+        abort_unless($compliance->file_path && Storage::disk('public')->exists($compliance->file_path), 404);
+
+        return request()->boolean('download')
+            ? Storage::disk('public')->download($compliance->file_path)
+            : Storage::disk('public')->response($compliance->file_path);
+    }
+
     public function destroy(UserComplianceDocument $compliance)
     {
         abort_if($compliance->user_id !== Auth::id(), 403);

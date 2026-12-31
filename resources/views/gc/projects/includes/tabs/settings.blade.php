@@ -113,11 +113,11 @@
                                         <label class="form-label fw-semibold text-dark settings-fs-7">Cover
                                             Image</label>
                                         <div class="d-flex align-items-center gap-3">
-                                            <img src="{{ $project->cover_image ? asset('storage/' . $project->cover_image) : asset('dashboard_assets/images/placeholder-project.png') }}"
+                                            <img src="{{ $project->cover_url }}"
                                                 alt="Cover" class="rounded-3 border"
                                                 style="width: 90px; height: 60px; object-fit: cover;">
                                             <div class="flex-grow-1">
-                                                <input type="file" name="cover_image"
+                                                <input type="file" name="cover_image" data-shrink-image
                                                     class="form-control bg-light-subtle"
                                                     accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
                                                 <small class="text-muted d-block mt-1 fs-8">
@@ -670,3 +670,5 @@
         }
     });
 </script>
+
+<script src="{{ asset('dashboard_assets/js/image-resize.js') }}"></script>

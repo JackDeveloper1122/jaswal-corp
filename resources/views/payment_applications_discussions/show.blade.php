@@ -221,6 +221,11 @@
                                 @else
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">PDF not ready yet</span>
                                 @endif
+                                @if ($application->supporting_document_path)
+                                    <a href="{{ route('payment-applications.supporting-document', $application) }}" class="btn btn-sm btn-outline-secondary fw-bold" title="Second document: {{ $application->supporting_document_name }}">
+                                        <i class="fa-solid fa-paperclip"></i> {{ $application->supporting_document_name }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </div>

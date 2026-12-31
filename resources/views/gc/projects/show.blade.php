@@ -23,6 +23,13 @@
                 </div>
             </div>
         @endif
+        @if ($errors->any())
+            <div class="alert alert-danger mb-4" role="alert">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
         <!-- View Toggle Section -->
         <div class="view-toggle-section mb-4">
             <div class="toggle-wrapper d-flex align-items-center justify-content-between p-3 bg-light rounded shadow-sm">

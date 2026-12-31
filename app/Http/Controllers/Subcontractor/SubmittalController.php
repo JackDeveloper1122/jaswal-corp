@@ -152,7 +152,7 @@ class SubmittalController extends Controller
         try {
             DB::beginTransaction();
 
-            SubmittalReply::create([
+            $reply = SubmittalReply::create([
                 'submittal_id' => $submittal->id,
                 'user_id' => auth()->id(),
                 'message' => $request->message,
@@ -167,6 +167,7 @@ class SubmittalController extends Controller
 
                     SubmittalAttachment::create([
                         'submittal_id' => $submittal->id,
+                        'submittal_reply_id' => $reply->id,
                         'uploaded_by' => auth()->id(),
                         'file_name' => $fileName,
                         'file_path' => $filePath,

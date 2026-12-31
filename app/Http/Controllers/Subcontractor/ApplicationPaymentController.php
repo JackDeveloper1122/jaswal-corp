@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ApplicationPaymentController extends Controller
 {
@@ -93,12 +94,18 @@ class ApplicationPaymentController extends Controller
 
     public function createForProject(Project $project)
     {
-        $vendorId = Auth::id();
-
         if (! Auth::user()->isComplianceComplete()) {
             return redirect()->route('sub-contractor.aop.index')
                 ->with('error', 'Complete your compliance documents before creating a payment application. All documents must be approved by the GC first.');
         }
+
+        return $this->lineItemForm($project);
+    }
+
+    /** The schedule of values form, blank or filled in with an application being changed. */
+    private function lineItemForm(Project $project, ?PaymentApplication $application = null)
+    {
+        $vendorId = Auth::id();
 
         $budgetItems = ProjectBudget::where('project_id', $project->id)
             ->where('vendor_id', $vendorId)
@@ -111,18 +118,29 @@ class ApplicationPaymentController extends Controller
             abort(404, 'No payment application items available for this project.');
         }
 
-        [$latestByBudget, $latestBySubItem] = $this->latestItemsFor($budgetItems->pluck('id'), $vendorId);
+        [$latestByBudget, $latestBySubItem] = $this->latestItemsFor($budgetItems->pluck('id'), $vendorId, $application?->id);
 
         $budgetItems->each(fn ($budget) => $this->annotateBudgetItem($budget, $latestByBudget, $latestBySubItem));
+
+        if ($application) {
+            $lines = $application->items()->get();
+            foreach ($budgetItems as $budget) {
+                $budget->entered = $lines->first(fn ($l) => $l->project_budget_id === $budget->id && ! $l->project_budget_sub_item_id);
+                foreach ($budget->subItems as $subItem) {
+                    $subItem->entered = $lines->firstWhere('project_budget_sub_item_id', $subItem->id);
+                }
+            }
+        }
 
         $retainageRate = (float) ($project->retainage_rate ?? 10);
         $projectSum = (float) $budgetItems->sum('adjusted_scheduled_value');
         $projectRetain = $projectSum * ($retainageRate / 100);
         $projectNet = $projectSum - $projectRetain;
 
-        $pageTitle = 'Application Of Payment';
+        $pageTitle = $application ? 'Edit AOP #'.$application->application_number : 'Application Of Payment';
 
         return view('subcontractor.aop.create', compact(
+            'application',
             'project',
             'budgetItems',
             'retainageRate',
@@ -133,13 +151,8 @@ class ApplicationPaymentController extends Controller
         ));
     }
 
-    public function submit(Request $request)
+    private function validateLineItems(Request $request): array
     {
-        if (! Auth::user()->isComplianceComplete()) {
-            return redirect()->route('sub-contractor.aop.index')
-                ->with('error', 'Complete your compliance documents before submitting a payment application. All documents must be approved by the GC first.');
-        }
-
         $validated = $request->validate([
             'period_start' => 'nullable|date',
             'period_end' => 'nullable|date|after_or_equal:period_start',
@@ -152,29 +165,120 @@ class ApplicationPaymentController extends Controller
         ]);
 
         // A submission with every value left at zero must never reach the
-        // database — createSubcontractorDraft() would still reserve the next
-        // application_number for a row that has nothing real in it, leaving
-        // a permanent gap once the subcontractor corrects their input and
-        // resubmits. Fail fast, before anything is created.
-        $hasAnyValue = false;
-        foreach ($validated['items'] as $itemData) {
-            if ((float) ($itemData['this_period'] ?? 0) > 0 || (float) ($itemData['materials'] ?? 0) > 0) {
-                $hasAnyValue = true;
-                break;
-            }
-            foreach ($itemData['sub_items'] ?? [] as $subData) {
-                if ((float) ($subData['this_period'] ?? 0) > 0 || (float) ($subData['materials'] ?? 0) > 0) {
-                    $hasAnyValue = true;
-                    break 2;
-                }
-            }
+        // database — it would reserve an application number (or wipe the
+        // values of a reopened one) with nothing real in it.
+        $lines = collect($validated['items'])->flatMap(fn ($item) => [$item, ...array_values($item['sub_items'] ?? [])]);
+        if (! $lines->contains(fn ($l) => (float) ($l['this_period'] ?? 0) > 0 || (float) ($l['materials'] ?? 0) > 0)) {
+            throw ValidationException::withMessages(['error' => 'Enter work or materials for at least one line item before submitting.']);
         }
 
-        if (! $hasAnyValue) {
+        return $validated;
+    }
+
+    /** Write the submitted amounts onto the application's lines. */
+    private function applyLineItems(PaymentApplication $paymentApp, $budgetItems, array $validated): void
+    {
+        foreach ($budgetItems as $budget) {
+            $input = $validated['items'][$budget->id] ?? [];
+
+            if (! empty($input['sub_items']) && $budget->subItems->isNotEmpty()) {
+                foreach ($input['sub_items'] as $subItemId => $data) {
+                    $line = $paymentApp->items()->where('project_budget_sub_item_id', $subItemId)->first();
+                    if ($line) {
+                        $this->service->updateLineItem($line, (float) ($data['this_period'] ?? 0), (float) ($data['materials'] ?? 0));
+                    }
+                }
+
+                continue;
+            }
+
+            $line = $paymentApp->items()
+                ->where('project_budget_id', $budget->id)
+                ->whereNull('project_budget_sub_item_id')
+                ->first();
+            if ($line) {
+                $this->service->updateLineItem($line, (float) ($input['this_period'] ?? 0), (float) ($input['materials'] ?? 0));
+            }
+        }
+    }
+
+    private function generatePdf(PaymentApplication $paymentApp): void
+    {
+        try {
+            $paymentApp->update(['pdf_path' => $this->pdfService->generate($paymentApp)]);
+        } catch (\Exception $e) {
+            Log::error('PDF generation failed for PayApp #'.$paymentApp->id.': '.$e->getMessage());
+        }
+    }
+
+    /** Only the subcontractor's own rejected (or unfinished) application can be changed. */
+    private function authorizeChanges(PaymentApplication $application): void
+    {
+        if ($application->subcontractor_id !== Auth::id() || ! $application->isSubcontractorAop()) {
+            abort(403, 'Unauthorized access to payment application.');
+        }
+    }
+
+    public function edit(PaymentApplication $application)
+    {
+        $this->authorizeChanges($application);
+
+        if (! $application->canEdit()) {
+            return redirect()->route('sub-contractor.aop.preview', $application)
+                ->with('error', 'This application can no longer be changed.');
+        }
+
+        return $this->lineItemForm($application->project, $application);
+    }
+
+    public function resubmit(Request $request, PaymentApplication $application)
+    {
+        $this->authorizeChanges($application);
+
+        if (! Auth::user()->isComplianceComplete()) {
+            return redirect()->route('sub-contractor.aop.index')
+                ->with('error', 'Complete your compliance documents before submitting a payment application. All documents must be approved by the GC first.');
+        }
+
+        $validated = $this->validateLineItems($request);
+
+        try {
+            DB::transaction(function () use ($application, $validated) {
+                $this->service->reopenForChanges(
+                    $application,
+                    isset($validated['period_start']) ? Carbon::parse($validated['period_start']) : null,
+                    isset($validated['period_end']) ? Carbon::parse($validated['period_end']) : null,
+                );
+
+                $budgetItems = ProjectBudget::where('project_id', $application->project_id)
+                    ->where('vendor_id', Auth::id())
+                    ->whereIn('id', array_keys($validated['items']))
+                    ->with('subItems')
+                    ->get();
+
+                $this->applyLineItems($application, $budgetItems, $validated);
+                $this->service->generateForSignature($application->refresh());
+            });
+
+            $this->generatePdf($application->refresh());
+
+            return redirect()->route('sub-contractor.aop.preview', $application)
+                ->with('success', 'Changes saved. Download the new PDF, sign it, and upload it below to resubmit.');
+        } catch (\Exception $e) {
             return redirect()->back()
-                ->withErrors(['error' => 'Enter work or materials for at least one line item before submitting.'])
+                ->withErrors(['error' => 'Failed to save changes: '.$e->getMessage()])
                 ->withInput();
         }
+    }
+
+    public function submit(Request $request)
+    {
+        if (! Auth::user()->isComplianceComplete()) {
+            return redirect()->route('sub-contractor.aop.index')
+                ->with('error', 'Complete your compliance documents before submitting a payment application. All documents must be approved by the GC first.');
+        }
+
+        $validated = $this->validateLineItems($request);
 
         $periodStart = $request->filled('period_start') ? Carbon::parse($request->period_start) : null;
         $periodEnd = $request->filled('period_end') ? Carbon::parse($request->period_end) : null;
@@ -202,36 +306,7 @@ class ApplicationPaymentController extends Controller
                 $paymentApp = DB::transaction(function () use ($project, $items, $validated, $periodStart, $periodEnd) {
                     $paymentApp = $this->service->createSubcontractorDraft($project, Auth::user(), $periodEnd, $periodStart);
 
-                    foreach ($items as $budget) {
-                        $subItemsInput = $validated['items'][$budget->id]['sub_items'] ?? null;
-
-                        if ($subItemsInput && $budget->subItems->isNotEmpty()) {
-                            foreach ($subItemsInput as $subItemId => $subData) {
-                                $thisPeriodWork = (float) ($subData['this_period'] ?? 0);
-                                $materialsStored = (float) ($subData['materials'] ?? 0);
-
-                                $appItem = $paymentApp->items()
-                                    ->where('project_budget_sub_item_id', $subItemId)
-                                    ->first();
-
-                                if ($appItem) {
-                                    $this->service->updateLineItem($appItem, $thisPeriodWork, $materialsStored);
-                                }
-                            }
-                        } else {
-                            $thisPeriodWork = (float) ($validated['items'][$budget->id]['this_period'] ?? 0);
-                            $materialsStored = (float) ($validated['items'][$budget->id]['materials'] ?? 0);
-
-                            $appItem = $paymentApp->items()
-                                ->where('project_budget_id', $budget->id)
-                                ->whereNull('project_budget_sub_item_id')
-                                ->first();
-
-                            if ($appItem) {
-                                $this->service->updateLineItem($appItem, $thisPeriodWork, $materialsStored);
-                            }
-                        }
-                    }
+                    $this->applyLineItems($paymentApp, $items, $validated);
 
                     // Lock the line items and generate the unsigned PDF, but do NOT
                     // send it to the GC yet — the subcontractor must download, sign,
@@ -241,12 +316,7 @@ class ApplicationPaymentController extends Controller
                     return $paymentApp;
                 });
 
-                try {
-                    $pdfPath = $this->pdfService->generate($paymentApp);
-                    $paymentApp->update(['pdf_path' => $pdfPath]);
-                } catch (\Exception $pdfException) {
-                    Log::error('PDF generation failed for PayApp #'.$paymentApp->id.': '.$pdfException->getMessage());
-                }
+                $this->generatePdf($paymentApp);
 
                 $createdApplications[] = $paymentApp;
             }
@@ -309,12 +379,14 @@ class ApplicationPaymentController extends Controller
 
         $validated = $request->validate([
             'signed_pdf' => 'required|file|mimes:pdf|max:10240',
+            'supporting_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx,xls,xlsx|max:10240',
             'certification_notes' => 'nullable|string|max:1000',
         ]);
 
         try {
             $signedPath = $request->file('signed_pdf')->store('payment-applications-signed');
 
+            $this->service->attachSupportingDocument($application, $request->file('supporting_document'));
             $this->service->submitSignedCopy($application, $signedPath, $validated['certification_notes'] ?? '');
 
             return redirect()

@@ -227,6 +227,12 @@
                             <span>Projects</span>
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('progress-photos.*') ? 'active' : '' }}">
+                        <a href="{{ route('progress-photos.index') }}">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Progress Photos</span>
+                        </a>
+                    </li>
                     <li class="{{ request()->routeIs('gc.projects.create') ? 'active' : '' }}">
                         <a href="{{ route('gc.projects.create') }}">
                             <i class="fa-solid fa-plus-circle"></i>

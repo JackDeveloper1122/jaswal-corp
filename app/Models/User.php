@@ -100,7 +100,7 @@ class User extends Authenticatable
     public function getProfilePhotoUrlAttribute(): string
     {
         if ($this->profile_photo_path) {
-            return asset('storage/'.$this->profile_photo_path);
+            return route('media', $this->profile_photo_path);
         }
 
         $defaultPath = public_path('dashboard_assets/images/user.png');

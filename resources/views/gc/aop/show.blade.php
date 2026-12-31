@@ -145,6 +145,11 @@
                         <a href="{{ route('gc.aop.download-pdf', $application) }}" class="btn btn-outline-secondary fw-bold">
                             <i class="fa-solid fa-download me-1"></i> Download PDF
                         </a>
+                        @if ($application->supporting_document_path)
+                            <a href="{{ route('payment-applications.supporting-document', $application) }}" class="btn btn-outline-secondary fw-bold" title="Second document: {{ $application->supporting_document_name }}">
+                                <i class="fa-solid fa-paperclip"></i> {{ $application->supporting_document_name }}
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -266,7 +271,12 @@
                                 <form method="POST" action="{{ route('gc.aop.upload-signed-owner', $application) }}" enctype="multipart/form-data">
                                     @csrf
                                     <div class="mb-2">
+                                        <label class="form-label fw-semibold small mb-1">Signed PDF</label>
                                         <input type="file" name="signed_pdf" class="form-control" accept="application/pdf" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label fw-semibold small mb-1">Second document (optional)</label>
+                                        <input type="file" name="supporting_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
                                     </div>
                                     <textarea name="certification_notes" rows="2" class="form-control mb-3"
                                         placeholder="Certification notes (optional)"></textarea>

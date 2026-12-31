@@ -17,7 +17,7 @@ class DashboardController extends Controller
         $userId = auth()->id();
 
         $totalRouted = Rfi::routedTo($userId)->count();
-        $pendingCount = Rfi::routedTo($userId)->where('status', 'pending')->count();
+        $pendingCount = Rfi::routedTo($userId)->whereIn('status', Rfi::OPEN_STATUSES)->count();
         $respondedCount = Rfi::routedTo($userId)->where('status', 'responded')->count();
 
         $totalSubmittalsRouted = Submittal::routedTo($userId)->count();
@@ -44,7 +44,7 @@ class DashboardController extends Controller
                     'icon' => 'fa-circle-question',
                     'color' => $rfi->status === 'responded' ? 'success' : 'danger',
                     'title' => $rfi->rfi_number.' — '.($rfi->project->name ?? 'Unknown Project'),
-                    'meta' => ucfirst($rfi->status),
+                    'meta' => $rfi->status_label,
                     'amount' => null,
                     'url' => route('architect.rfis.show', $rfi),
                     'created_at' => $rfi->routed_at ?? $rfi->created_at,

@@ -11,7 +11,7 @@
     <div class="rfi-card-wrapper">
         <div class="rfi-header">
             <h3>RFIs Routed to Me</h3>
-            <span class="pending-badge">{{ $rfis->where('status', 'pending')->count() }} Pending Response</span>
+            <span class="pending-badge">{{ $rfis->filter(fn ($r) => $r->isOpen())->count() }} Open</span>
         </div>
 
         <div class="rfi-list-container">
@@ -25,7 +25,7 @@
                             @else
                                 <span class="priority-badge priority-normal">Normal</span>
                             @endif
-                            <span class="badge bg-light text-dark border ms-2">{{ ucfirst($rfi->status) }}</span>
+                            <span class="badge bg-{{ $rfi->status_color }}-subtle text-{{ $rfi->status_color }}-emphasis border ms-2">{{ $rfi->status_label }}</span>
                         </div>
                         <h5 class="rfi-title">{{ $rfi->subject }}</h5>
                         <p class="rfi-description">{{ Str::limit($rfi->message, 120) }}</p>

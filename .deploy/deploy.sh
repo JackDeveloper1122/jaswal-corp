@@ -18,7 +18,7 @@ HOST=jaswalcorp01.com@ssh.us.stackcp.com
 APP_DIR=${APP_DIR:-public_html}   # app folder, relative to the server home
 SITE=https://jaswalcorp01.com
 SSH=(ssh -i "$HOME/.ssh/jaswal_live" -p 22 -o BatchMode=yes -o ConnectTimeout=20 -o LogLevel=ERROR "$HOST")
-DEPLOYABLE='^(app|config|resources|routes|database/migrations|lang)/|^bootstrap/app\.php$|^composer\.(json|lock)$|^public/(dashboard_assets/|(sw\.js|favicon\.ico|robots\.txt)$)'
+DEPLOYABLE='^(app|config|resources|routes|database/migrations|lang)/|^bootstrap/app\.php$|^composer\.(json|lock)$|^public/(dashboard_assets/|(\.user\.ini|sw\.js|favicon\.ico|robots\.txt)$)'
 MARK=deployed
 
 # Read-only: compare every app file (code, config, views, migrations, public, built styles, package

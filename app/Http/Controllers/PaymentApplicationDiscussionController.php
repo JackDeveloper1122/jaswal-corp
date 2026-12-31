@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PaymentApplication;
 use App\Models\PaymentApplicationMessage;
 use App\Models\PaymentApplicationMessageAttachment;
+use App\Models\Project;
 use App\Support\Notifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,22 @@ class PaymentApplicationDiscussionController extends Controller
             'application',
             'messages'
         ));
+    }
+
+    public function supportingDocument(PaymentApplication $application)
+    {
+        $user = auth()->user();
+        $isProjectOwner = $user->type === 'owner' && $application->isOwnerAop()
+            && ! in_array($application->status, ['draft', 'pending_signature'], true)
+            && Project::assignedToOwner($user->id)->whereKey($application->project_id)->exists();
+
+        if (! $isProjectOwner) {
+            $this->authorizeAccess($application);
+        }
+
+        abort_unless($application->supporting_document_path && Storage::exists($application->supporting_document_path), 404);
+
+        return Storage::download($application->supporting_document_path, $application->supporting_document_name);
     }
 
     public function storeReply(Request $request, PaymentApplication $application)

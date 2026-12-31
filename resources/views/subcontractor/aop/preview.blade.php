@@ -490,6 +490,16 @@
                                     <div class="aop-dropzone-filename" id="aopFileName"></div>
                                     <input type="file" name="signed_pdf" id="aopFileInput" accept="application/pdf" required>
                                 </label>
+                                <label for="supportingDocument" class="form-label fw-semibold small mb-1">Second document (optional)</label>
+                                <input type="file" name="supporting_document" id="supportingDocument" class="form-control form-control-sm mb-1"
+                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+                                <div class="text-muted mb-3" style="font-size: 0.75rem;">
+                                    @if ($application->supporting_document_name)
+                                        Current: {{ $application->supporting_document_name }}. Choose a file only to replace it.
+                                    @else
+                                        PDF, image, Word or Excel, up to 10 MB.
+                                    @endif
+                                </div>
                                 <textarea name="certification_notes" rows="2" class="form-control form-control-sm mb-3"
                                     placeholder="Certification notes (optional)"></textarea>
                                 <button type="submit" class="aop-btn-primary">
@@ -510,9 +520,22 @@
                             on {{ $application->contractor_signed_at->format('M d, Y') }}
                         @endif.
                     </p>
+                    @if ($application->rejection_reason && $isRejected)
+                        <p class="small mb-3"><strong>Reason:</strong> {{ $application->rejection_reason }}</p>
+                    @endif
+                    @if ($application->canEdit())
+                        <a href="{{ route('sub-contractor.aop.edit', $application) }}" class="aop-btn-primary text-decoration-none d-block text-center mb-2">
+                            <i class="fa-solid fa-pen me-1"></i> {{ $isRejected ? 'Edit & Resubmit' : 'Continue Editing' }}
+                        </a>
+                    @endif
                     <a href="{{ route('sub-contractor.aop.download', $application) }}" class="aop-btn-outline">
                         <i class="fa-solid fa-download"></i> Download Signed PDF
                     </a>
+                    @if ($application->supporting_document_path)
+                        <a href="{{ route('payment-applications.supporting-document', $application) }}" class="aop-btn-outline mt-2">
+                            <i class="fa-solid fa-paperclip"></i> {{ $application->supporting_document_name }}
+                        </a>
+                    @endif
                 </div>
             @endif
 

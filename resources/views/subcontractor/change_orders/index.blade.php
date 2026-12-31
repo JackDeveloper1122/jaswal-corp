@@ -114,7 +114,7 @@
                                     <th>Title / Reason</th>
                                     <th class="text-end">Direct Cost</th>
                                     <th class="text-end">Grand Total</th>
-                                    <th class="text-center">Days Impact</th>
+                                    <th class="text-center">Days to Complete</th>
                                     <th class="text-center">Status</th>
                                     <th class="text-center">Submitted Date</th>
                                     <th class="pe-4 text-center">Action</th>
@@ -150,7 +150,7 @@
                                         <td class="text-center">
                                             @if ($order->days_requested > 0)
                                                 <span
-                                                    class="badge bg-info-subtle text-info-emphasis border border-info-subtle font-monospace">+{{ $order->days_requested }}
+                                                    class="badge bg-info-subtle text-info-emphasis border border-info-subtle font-monospace">{{ $order->days_requested }}
                                                     Days</span>
                                             @else
                                                 <span class="text-muted fs-8">0 Days</span>
@@ -362,11 +362,6 @@
                                                     id="summaryProfitPct">0</span>%):</span>
                                             <span class="font-monospace text-dark" id="summaryProfitVal">$0.00</span>
                                         </div>
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <span class="text-muted">Bond / Insurance (<span
-                                                    id="summaryBondPct">0</span>%):</span>
-                                            <span class="font-monospace text-dark" id="summaryBondVal">$0.00</span>
-                                        </div>
                                         <div class="d-flex justify-content-between mb-3">
                                             <span class="text-muted">Tax / Other Fees:</span>
                                             <span class="font-monospace text-dark" id="summaryTaxVal">$0.00</span>
@@ -468,7 +463,7 @@
 
                     // Days Impact
                     const days = parseInt(co.days_requested) || 0;
-                    document.getElementById('modalDaysImpact').textContent = days > 0 ? `+${days} Days` :
+                    document.getElementById('modalDaysImpact').textContent = days > 0 ? `${days} Days` :
                         '0 Days';
 
                     // Financial Summary Top Strip & Right Sidebar Markup Card
@@ -476,7 +471,6 @@
                     const directSubtotal = parseFloat(co.direct_subtotal || 0);
                     const overheadVal = parseFloat(co.overhead_amount || 0);
                     const profitVal = parseFloat(co.profit_amount || 0);
-                    const bondVal = parseFloat(co.bond_amount || 0);
                     const taxVal = parseFloat(co.tax_amount || 0);
 
                     const origContract = parseFloat(co.original_contract_amount || 0);
@@ -516,13 +510,6 @@
                     document.getElementById('summaryProfitPct').textContent = co.profit_pct || '0';
                     document.getElementById('summaryProfitVal').textContent = '$' + profitVal
                         .toLocaleString('en-US', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        });
-
-                    document.getElementById('summaryBondPct').textContent = co.bond_pct || '0';
-                    document.getElementById('summaryBondVal').textContent = '$' + bondVal.toLocaleString(
-                        'en-US', {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
                         });

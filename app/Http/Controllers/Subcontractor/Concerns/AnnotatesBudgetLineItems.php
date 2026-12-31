@@ -35,11 +35,12 @@ trait AnnotatesBudgetLineItems
      * each budget line / sub-item, split into two lookup maps keyed by
      * project_budget_id and project_budget_sub_item_id respectively.
      */
-    protected function latestItemsFor($budgetIds, $vendorId): array
+    protected function latestItemsFor($budgetIds, $vendorId, ?int $beforeApplicationId = null): array
     {
         $latestItems = PaymentApplicationItem::whereIn('project_budget_id', $budgetIds)
-            ->whereHas('paymentApplication', function ($q) use ($vendorId) {
-                $q->where('subcontractor_id', $vendorId)
+            ->whereHas('paymentApplication', function ($q) use ($vendorId, $beforeApplicationId) {
+                $q->when($beforeApplicationId, fn ($q) => $q->where('id', '<', $beforeApplicationId))
+                    ->where('subcontractor_id', $vendorId)
                     ->where('aop_type', 'subcontractor')
                     ->whereIn('status', ['submitted', 'under_review', 'approved', 'paid', 'finalized']);
             })

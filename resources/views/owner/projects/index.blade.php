@@ -135,7 +135,7 @@
 
                                 <!-- Background Image & Gradient Overlay -->
                                 <div class="project-card-media-wrapper position-absolute w-100 h-100">
-                                    <img src="{{ $project->cover_image ? asset('storage/' . $project->cover_image) : asset('dashboard_assets/images/placeholder-project.png') }}"
+                                    <img src="{{ $project->cover_url }}"
                                         class="w-100 h-100 object-fit-cover modern-project-img" alt="{{ $project->name }}">
 
                                     <!-- Crucial Dark Gradient Overlay -->

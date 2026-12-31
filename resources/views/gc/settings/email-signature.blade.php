@@ -37,14 +37,13 @@
                     <label for="signature" class="form-label fw-semibold">Signature Text</label>
                     <textarea name="signature" id="signature" rows="5"
                         class="form-control @error('signature') is-invalid @enderror"
-                        placeholder="e.g.&#10;Jaswal Corp&#10;Construction Management, Simplified&#10;(555) 123-4567">{{ old('signature', $signature) }}</textarea>
+                        placeholder="757-216-9361">{{ old('signature', $signature) }}</textarea>
                     @error('signature')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                     <small class="text-muted d-block mt-2">
-                        <i class="fa-solid fa-circle-info me-1"></i> Plain text, one line per row — appended to the
-                        bottom of every outgoing notification email. This is a placeholder layout pending the final
-                        branded signature design.
+                        <i class="fa-solid fa-circle-info me-1"></i> Shown next to the logo at the bottom of every
+                        notification email, followed by "Please do not reply to this email".
                     </small>
                 </div>
 
