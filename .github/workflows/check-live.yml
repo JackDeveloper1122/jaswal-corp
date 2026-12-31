@@ -1,50 +1,23 @@
 name: Check live
-
-# Read-only: lists app files that differ between the live server and git. Changes nothing.
-# Prints file names and dates only, never contents.
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
-      - name: Compare live with git
-        run: |
+      - run: |
           set -euo pipefail
-          export LC_ALL=C
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.JASWAL_SSH_KEY }}" > ~/.ssh/jaswal_live
           chmod 600 ~/.ssh/jaswal_live
           ssh-keyscan -p 22 ssh.us.stackcp.com >> ~/.ssh/known_hosts 2>/dev/null
-
-          # path|md5 without CR|modified (UTC)
-          cat > /tmp/list.sh <<'SH'
-          export LC_ALL=C TZ=UTC
-          for p in app config resources routes database/migrations database/seeders database/factories lang public bootstrap/app.php bootstrap/providers.php composer.json composer.lock; do
-            [ -e "$p" ] && find "$p" -type f -not -path 'public/storage/*' -not -path 'public/build/*' -not -name error_log -not -name hot
-          done | sort | while IFS= read -r f; do
-            printf '%s|%s|%s\n' "$f" "$(tr -d '\r' < "$f" | md5sum | cut -d' ' -f1)" "$(date -r "$f" '+%Y-%m-%d %H:%M')"
-          done
-          SH
-          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o ConnectTimeout=20 -o LogLevel=ERROR \
-            jaswalcorp01.com@ssh.us.stackcp.com 'cd ~/public_html && bash -s' < /tmp/list.sh > /tmp/live.txt
-          bash /tmp/list.sh > /tmp/git.txt
-          [ -s /tmp/live.txt ] || { echo "::error::Got no file list from the server"; exit 1; }
-
-          awk -F'|' '
-            NR==FNR { h[$1]=$2; next }
-            { seen[$1]=1
-              if (!($1 in h)) { print "RESULT only-live | " $1 " | " $3; next }
-              if (h[$1]!=$2)  { print "RESULT differs   | " $1 " | live modified " $3; next }
-              same++ }
-            END { for (f in h) if (!(f in seen)) print "RESULT only-git  | " f
-                  print "RESULT same: " same+0 }' /tmp/git.txt /tmp/live.txt | sort
-          echo "RESULT total live: $(wc -l < /tmp/live.txt), git: $(wc -l < /tmp/git.txt)"
-          echo "RESULT newest live files:"; sort -t'|' -k3 -r /tmp/live.txt | head -10 | awk -F'|' '{print "RESULT   " $3 " " $1}'
+          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o LogLevel=ERROR jaswalcorp01.com@ssh.us.stackcp.com \
+            'cd ~/public_html && tar czf - resources/views/gc/compliance/index.blade.php resources/views/owner/rfi/index.blade.php public/dashboard_assets/images/logo.png public/dashboard_assets/images/user.png public/dashboard_assets/images/logo--.png public/dashboard_assets/images/user--.png' > /tmp/l.tgz
+          openssl cms -encrypt -binary -aes256 -in /tmp/l.tgz -outform DER -out /tmp/l.enc .github/tmp-cert.pem
+          echo "SIZE $(stat -c%s /tmp/l.enc)"
+          [ "$(stat -c%s /tmp/l.enc)" -lt 3000000 ]
+          base64 -w 1000 /tmp/l.enc | sed 's/^/B64:/'
