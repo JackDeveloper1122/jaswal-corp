@@ -4,24 +4,51 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  env:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: |
+      - name: Set production mode in the server .env
+        run: |
           set -euo pipefail
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.JASWAL_SSH_KEY }}" > ~/.ssh/jaswal_live
           chmod 600 ~/.ssh/jaswal_live
           ssh-keyscan -p 22 ssh.us.stackcp.com >> ~/.ssh/known_hosts 2>/dev/null
-          cat > /tmp/r.sh <<'SH'
+          cat > /tmp/e.sh <<'SH'
+          set -eu
           cd ~/public_html
-          echo "## migrate status"; php artisan migrate:status --no-ansi 2>&1
-          echo "## structure"
-          php -r 'require "vendor/autoload.php"; $a=require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-          foreach(Illuminate\Support\Facades\DB::select("show tables") as $t){$n=array_values((array)$t)[0]; $c=array_values((array)Illuminate\Support\Facades\DB::select("show create table `$n`")[0]); echo preg_replace("/ AUTO_INCREMENT=[0-9]+/","",$c[1]),";\n\n";}'
+          umask 077
+          mkdir -p ~/env-backups
+          b=~/env-backups/env-$(date +%Y%m%d-%H%M%S)
+          cp -p .env "$b"; chmod 600 "$b"; cmp -s .env "$b"
+          echo "RESULT backup saved: $(basename "$b")"
+
+          cp -p .env .env.new
+          for kv in APP_ENV=production APP_DEBUG=false APP_URL=https://jaswalcorp01.com; do
+            k=${kv%%=*}
+            n=$(grep -c "^$k=" .env.new || true)
+            if [ "$n" = 1 ]; then sed -i "s|^$k=.*|$kv|" .env.new
+            else echo "RESULT stopped: $k appears $n times, nothing changed"; rm -f .env.new; exit 1; fi
+          done
+          other=$(diff <(grep -vE '^(APP_ENV|APP_DEBUG|APP_URL)=' "$b") <(grep -vE '^(APP_ENV|APP_DEBUG|APP_URL)=' .env.new) | wc -l)
+          [ "$other" = 0 ] || { echo "RESULT stopped: other lines would change"; rm -f .env.new; exit 1; }
+          cat .env.new > .env; rm -f .env.new
+
+          recache() { if [ -f bootstrap/cache/config.php ]; then php artisan config:cache >/dev/null; echo "RESULT config cache rebuilt"; fi; }
+          check() {
+            php -r 'require "vendor/autoload.php"; $a=require "bootstrap/app.php"; $k=$a->make(Illuminate\Contracts\Http\Kernel::class);
+              $s=$k->handle(Illuminate\Http\Request::create("https://jaswalcorp01.com/login","GET"))->getStatusCode();
+              Illuminate\Support\Facades\DB::select("select 1");
+              echo $s,"|",config("app.env"),"|",config("app.debug")?"debug on":"debug off","|",config("app.url");' 2>/dev/null || true
+          }
+          recache
+          got=$(check); echo "RESULT login page: $got"
+          echo "RESULT maintenance file: $([ -f storage/framework/down ] && echo present || echo none)"
+          case "$got" in
+            "200|production|debug off|https://jaswalcorp01.com") echo "RESULT OK" ;;
+            "503|production|debug off|https://jaswalcorp01.com") [ -f storage/framework/down ] && echo "RESULT OK (maintenance mode is on)" ;;
+            *) cat "$b" > .env; recache; echo "RESULT failed, old .env restored: $(check | cut -d'|' -f1)"; exit 1 ;;
+          esac
           SH
-          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o LogLevel=ERROR jaswalcorp01.com@ssh.us.stackcp.com 'bash -s' < /tmp/r.sh > /tmp/l.txt 2>&1 || true
-          openssl cms -encrypt -binary -aes256 -in /tmp/l.txt -outform DER -out /tmp/l.enc .github/tmp-cert.pem
-          base64 -w 1000 /tmp/l.enc | sed 's/^/B64:/'
+          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o LogLevel=ERROR jaswalcorp01.com@ssh.us.stackcp.com 'bash -s' < /tmp/e.sh
