@@ -15,9 +15,21 @@ jobs:
           printf '%s\n' "${{ secrets.JASWAL_SSH_KEY }}" > ~/.ssh/jaswal_live
           chmod 600 ~/.ssh/jaswal_live
           ssh-keyscan -p 22 ssh.us.stackcp.com >> ~/.ssh/known_hosts 2>/dev/null
-          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o LogLevel=ERROR jaswalcorp01.com@ssh.us.stackcp.com \
-            'cd ~/public_html && tar czf - resources/views/gc/compliance/index.blade.php resources/views/owner/rfi/index.blade.php public/dashboard_assets/images/logo.png public/dashboard_assets/images/user.png public/dashboard_assets/images/logo--.png public/dashboard_assets/images/user--.png' > /tmp/l.tgz
-          openssl cms -encrypt -binary -aes256 -in /tmp/l.tgz -outform DER -out /tmp/l.enc .github/tmp-cert.pem
-          echo "SIZE $(stat -c%s /tmp/l.enc)"
-          [ "$(stat -c%s /tmp/l.enc)" -lt 3000000 ]
+          cat > /tmp/r.sh <<'SH'
+          cd ~/public_html
+          echo "## image folder link"; ls -ld public/storage storage/app/public 2>&1; readlink public/storage
+          ls -la storage/app/public/projects 2>&1 | head -30
+          echo "## settings"; grep -E '^(APP_URL|APP_ENV|APP_DEBUG|FILESYSTEM_DISK|SESSION_DRIVER|SESSION_DOMAIN|SESSION_LIFETIME|QUEUE_CONNECTION)=' .env
+          php -r 'foreach(["upload_max_filesize","post_max_size"] as $k) echo $k,"=",ini_get($k),"\n";'
+          echo "## error log"; ls -la storage/logs
+          cat storage/logs/*.log 2>/dev/null | grep -E '^\[[0-9]{4}-' | cut -c1-480 | sed -E 's/^\[([0-9-]+) [0-9:]+\]/\1/' | sort | uniq -c | sort -k2,2r -k1,1nr | head -120
+          echo "## records"
+          php -r 'require "vendor/autoload.php"; $a=require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          $q=function($s){echo json_encode(Illuminate\Support\Facades\DB::select($s)),"\n";};
+          foreach(["submittals","payment_applications","change_orders"] as $t){echo $t,": ";$q("select status,count(*) c from $t group by status");}
+          echo "rfis: ";$q("select id,status,gc_id is null as no_gc from rfis");
+          echo "covers: ";$q("select id,cover_image from projects");'
+          SH
+          ssh -i ~/.ssh/jaswal_live -p 22 -o BatchMode=yes -o LogLevel=ERROR jaswalcorp01.com@ssh.us.stackcp.com 'bash -s' < /tmp/r.sh > /tmp/l.txt 2>&1 || true
+          openssl cms -encrypt -binary -aes256 -in /tmp/l.txt -outform DER -out /tmp/l.enc .github/tmp-cert.pem
           base64 -w 1000 /tmp/l.enc | sed 's/^/B64:/'
