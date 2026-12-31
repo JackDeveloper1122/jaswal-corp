@@ -51,7 +51,11 @@ php artisan view:clear >/dev/null
 if [ -f bootstrap/cache/config.php ] && grep -q '^config/' "$in/.deploy/files.txt"; then php artisan config:cache >/dev/null; fi
 if ls bootstrap/cache/routes-*.php >/dev/null 2>&1 && grep -q '^routes/' "$in/.deploy/files.txt"; then php artisan route:cache >/dev/null; fi
 
-cd ~ && rm -rf "$in"
+# Cleanup only, so it must never fail the deploy: the server's network storage can refuse to remove this
+# folder while this script is still running from it. Leftovers are cleared by a later deploy.
+cd ~
+rm -rf "$in" 2>/dev/null || true
+find "$HOME/deploy-in" -mindepth 1 -maxdepth 1 -type d -mmin +60 -exec rm -rf {} + 2>/dev/null || true
 ls -1t "$backups"/*.tgz 2>/dev/null | tail -n +31 | while read -r old; do rm -f "$old" "${old%.tgz}.new"; done
 
 echo "Deployed ${#files[@]} files$([ ${#gone[@]} -gt 0 ] && [ -n "${gone[0]}" ] && echo ", removed ${#gone[@]}") · backup $ts${migrated:-}"
