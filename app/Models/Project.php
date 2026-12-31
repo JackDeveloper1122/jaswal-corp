@@ -27,6 +27,24 @@ class Project extends Model
             : asset('dashboard_assets/images/placeholder-project.svg');
     }
 
+    /** Change orders the GC has approved. */
+    public function approvedChangeOrderTotal(bool $approvedByOwnerToo = false): float
+    {
+        return (float) $this->changeOrders()
+            ->where('status', 'approved')
+            ->when($approvedByOwnerToo, fn ($q) => $q->where('is_approved_by_owner', 1))
+            ->sum('amount');
+    }
+
+    /** Work billed to the owner so far. Each application carries the running total, so the highest one is it. */
+    public function billedToOwner(): float
+    {
+        return (float) $this->paymentApplications()
+            ->where('aop_type', 'owner')
+            ->whereIn('status', ['pending_owner_approval', 'approved', 'paid'])
+            ->max('total_completed_and_stored_to_date');
+    }
+
     public function photos()
     {
         return $this->hasMany(ProjectPhoto::class);
@@ -55,7 +73,6 @@ class Project extends Model
             ->map(function ($vendorBudgets) {
                 $vendor = $vendorBudgets->first()->vendor;
                 $vendor->total_contract = $vendorBudgets->sum('contract_sum');
-                $vendor->billed_percent = 79;
                 $vendor->category = $vendorBudgets->first()->description ?? 'General';
 
                 return $vendor;

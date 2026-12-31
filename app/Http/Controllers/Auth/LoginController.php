@@ -50,11 +50,17 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
-        if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']])) {
+        if (auth()->attempt(['email' => $input['email'], 'password' => $input['password']], $request->boolean('remember'))) {
+            if (! auth()->user()->is_active) {
+                auth()->logout();
+
+                return redirect()->route('login')->with('error', 'This account has been deactivated. Please contact your General Contractor.');
+            }
+
             return redirect()->intended(RoleRedirect::dashboardUrl(auth()->user()));
         } else {
             return redirect()->route('login')
-                ->with('error', 'Email-Address And Password Are Wrong.');
+                ->with('error', 'The email address or password is incorrect.');
         }
 
     }

@@ -376,7 +376,7 @@
                 {{ optional($application->period_end)->format('M d, Y') }}
             </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
             <a href="{{ route('payment-applications.discussion.show', $application) }}" class="btn btn-sm fw-bold px-3"
                 style="background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
                 <i class="fa-solid fa-comments me-1"></i> Discussion

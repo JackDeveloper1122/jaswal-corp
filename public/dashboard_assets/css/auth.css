@@ -220,7 +220,8 @@ body {
     text-decoration: underline;
 }
 
-#login-loader {
+#login-loader,
+#loader {
     display: none;
     position: fixed;
     inset: 0;
@@ -234,7 +235,8 @@ body {
     gap: 18px;
 }
 
-#login-loader.active {
+#login-loader.active,
+#loader.active {
     display: flex;
 }
 

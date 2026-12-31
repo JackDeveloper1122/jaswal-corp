@@ -70,6 +70,8 @@
                                     <td>
                                         @if ($ownerApp->status === 'draft')
                                             <span class="badge bg-secondary-subtle text-secondary-emphasis fw-semibold px-2 py-1">Draft</span>
+                                        @elseif ($ownerApp->status === 'pending_signature')
+                                            <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold px-2 py-1">Awaiting Your Signature</span>
                                         @elseif ($ownerApp->status === 'pending_owner_approval')
                                             <span class="badge bg-info-subtle text-info-emphasis fw-semibold px-2 py-1">Pending Owner Approval</span>
                                         @elseif ($ownerApp->status === 'approved')

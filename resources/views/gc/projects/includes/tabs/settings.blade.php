@@ -8,7 +8,7 @@
     <div class="settings-shell">
         <nav class="settings-nav" aria-label="Settings sections">
             <div class="settings-nav-inner">
-                <a href="#settings-general" class="settings-nav-l   ink">
+                <a href="#settings-general" class="settings-nav-link">
                     <i class="fa-solid fa-sliders"></i><span>General</span>
                 </a>
                 <a href="#settings-financial" class="settings-nav-link">

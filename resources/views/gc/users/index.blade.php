@@ -72,7 +72,7 @@
                         @forelse ($users as $user)
                             <tr>
                                 <td class="fw-bold">{{ $user->name }}</td>
-                                <td>{{ $user->email }}</td>
+                                <td class="text-break" style="min-width: 165px;">{{ $user->email }}</td>
                                 <td>
                                     <span class="badge rounded-pill
                                         {{ $user->type == 'sub-contractor' ? 'bg-primary-subtle text-primary-emphasis' : '' }}
@@ -83,7 +83,7 @@
                                         {{ ucfirst(str_replace('-', ' ', $user->type)) }}
                                     </span>
                                 </td>
-                                <td>{{ $user->created_at->format('M d, Y') }}</td>
+                                <td class="text-nowrap">{{ $user->created_at->format('M d, Y') }}</td>
                                 <td>
                                     @if ($user->type === 'gc')
                                         <span class="badge rounded-pill bg-dark-subtle text-dark-emphasis">N/A</span>
@@ -95,6 +95,7 @@
                                 </td>
                                 <td class="text-end">
                                     @if ($user->type !== 'gc')
+                                        <div class="d-inline-flex gap-1 align-items-center">
                                         <a href="{{ route('gc.users.edit', $user) }}" class="btn btn-sm btn-outline-primary fw-bold">
                                             <i class="fa-solid fa-pen"></i> Edit
                                         </a>
@@ -113,6 +114,7 @@
                                             data-bs-toggle="modal" data-bs-target="#revokeProjectModal">
                                             <i class="fa-solid fa-diagram-project"></i> Revoke Project
                                         </button>
+                                        </div>
                                     @else
                                         <span class="text-muted small">—</span>
                                     @endif

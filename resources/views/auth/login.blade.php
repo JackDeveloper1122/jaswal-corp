@@ -44,10 +44,10 @@
             <form method="POST" action="{{ route('login') }}" id="login-form">
                 @csrf
 
-                <label class="auth-label" for="email">Email/Phone Number</label>
+                <label class="auth-label" for="email">Email Address</label>
                 <div class="auth-input-wrap">
                     <input type="text" id="email" name="email"
-                        class="auth-input @error('email') is-invalid @enderror" placeholder="Email or phone number"
+                        class="auth-input @error('email') is-invalid @enderror" placeholder="Enter your email"
                         value="{{ old('email') }}" autocomplete="username" autofocus />
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>

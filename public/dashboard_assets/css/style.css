@@ -34,7 +34,7 @@ h1, h2, h3, h4, h5, h6,
 
 a {
     text-decoration: none;
-    color: var(--primary-color);
+    color: var(--primary-blue);
 }
 
 .jc-wrapper {
@@ -10068,4 +10068,191 @@ div#coDetailsModal .modal-dialog {
     text-align: center;
     color: #94a3b8;
     font-size: 13px;
+}
+
+/* ---- Shared layout fixes ---- */
+
+/* The big button padding above is for page-level actions; small buttons stay small and match each other. */
+.btn-sm.btn-primary,
+.btn-sm.btn-outline-primary {
+    padding: 0.25rem 0.6rem !important;
+    font-size: 0.875rem;
+}
+
+.btn-sm.btn-outline-primary {
+    border-width: 1px !important;
+}
+
+.table .btn-sm {
+    white-space: nowrap;
+}
+
+/* Pagination */
+.pagination {
+    --bs-pagination-color: var(--primary-blue);
+    --bs-pagination-hover-color: var(--primary-blue);
+    --bs-pagination-focus-color: var(--primary-blue);
+    --bs-pagination-active-bg: var(--primary-blue);
+    --bs-pagination-active-border-color: var(--primary-blue);
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+
+/* Amounts in stat cards never break in the middle of a number. */
+.stat-box {
+    height: 100%;
+    padding: 24px;
+}
+
+.stat-cot p {
+    font-size: clamp(1.25rem, 1.7vw, 2rem);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.aop-kpi-card {
+    height: 100%;
+}
+
+.aop-kpi-card h3 {
+    font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+    white-space: nowrap;
+}
+
+.ownerco-stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.dataTables_length label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dataTables_length select.form-select {
+    width: auto;
+    padding-right: 2.25rem;
+}
+
+/* Drawing cards: details on their own line, tags wrap, buttons always visible. */
+.doc-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    color: #64748b;
+}
+
+.doc-meta .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+}
+
+.doc-version-badge:empty {
+    display: none;
+}
+
+.btn-view-response {
+    display: inline-block;
+    padding: 10px 20px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.rfi-list-item > div:first-child {
+    min-width: 0;
+}
+
+.rfi-list-item > div:last-child {
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .form-actions {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .form-actions > div {
+        width: 100%;
+    }
+
+    .form-actions > .d-flex > * {
+        flex: 1;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .aop-stats-grid {
+        gap: 0.75rem;
+    }
+
+    .aop-stat-card {
+        padding: 1rem;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .aop-stat-icon {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+    }
+
+    .project-stats {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+}
+
+/* The enhanced dropdowns hide the original select off-flow; keep it inside its scrolling row. */
+.ts-wrapper {
+    position: relative;
+}
+
+#subcontractor-table-wrap,
+#owner-table-wrap,
+[class*="col-"]:has(> .ts-hidden-accessible) {
+    position: relative;
+}
+
+/* Long names and emails shorten instead of pushing the cards out of the page. */
+.staff-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.staff-picker-item > * {
+    min-width: 0;
+}
+
+.staff-picker-item .staff-picker-avatar {
+    flex-shrink: 0;
+}
+
+.staff-picker-item span,
+.staff-picker-item small,
+.staff-picker-item div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 767px) {
+    .staff-picker-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Pagination: count on the left, pages on the right, on every list. */
+nav.d-flex.justify-items-center {
+    width: 100%;
+}
+
+nav.d-flex.justify-items-center p {
+    margin: 0;
+}
+
+/* Both view buttons on the project page are the same size. */
+.toggle-wrapper .btn-sm.btn-primary {
+    padding: 0.5rem 1rem !important;
 }

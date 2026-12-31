@@ -64,7 +64,8 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-Auth::routes();
+// Accounts are created by the GC (or by invite), never by public sign-up.
+Auth::routes(['register' => false]);
 
 // Uploaded images (project covers, profile photos) and change order files
 Route::middleware('auth')->get('/media/{path}', [App\Http\Controllers\MediaController::class, 'show'])

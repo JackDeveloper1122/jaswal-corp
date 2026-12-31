@@ -1,4 +1,4 @@
-@extends(auth()->user()->type === 'staff' ? 'staff.layouts.app' : (auth()->user()->type === 'sub-contractor' ? 'subcontractor.layouts.app' : (auth()->user()->type === 'owner' ? 'owner.layouts.app' : 'gc.layouts.app')))
+@extends(auth()->user()->type === 'staff' ? 'staff.layouts.app' : (auth()->user()->type === 'sub-contractor' ? 'subcontractor.layouts.app' : (auth()->user()->type === 'owner' ? 'owner.layouts.app' : (auth()->user()->type === 'architect' ? 'architect.layouts.app' : 'gc.layouts.app'))))
 
 @section('content')
 
@@ -222,7 +222,7 @@
                     <div class="col-sm-6 col-md-3">
                         <div class="co-meta-box">
                             <span class="text-muted small d-block">Days to Complete</span>
-                            <span class="fw-bold text-dark fs-7 d-block">{{ $changeOrder->days_requested ?? 0 }} days</span>
+                            <span class="fw-bold text-dark fs-7 d-block">{{ $changeOrder->days_requested ?? 0 }} {{ Str::plural('day', $changeOrder->days_requested ?? 0) }}</span>
                         </div>
                     </div>
                 </div>

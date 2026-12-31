@@ -72,9 +72,8 @@ class ChangeOrderController extends Controller
     {
         // $this->authorizeAccess($changeOrder);
 
-        $changeOrder->load(['project', 'creator', 'items']);
-
-        return view('staff.change-orders.show', compact('changeOrder'));
+        // The details, files and replies all live on the discussion page.
+        return redirect()->route('change-orders.discussion.show', $changeOrder);
     }
 
     public function approve(Request $request, ChangeOrder $changeOrder)

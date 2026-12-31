@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\UserAccess;
 use App\Support\RoleRedirect;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [EnsureUserIsActive::class]);
         $middleware->alias([
             'user-access' => UserAccess::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,

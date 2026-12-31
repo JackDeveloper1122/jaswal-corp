@@ -84,7 +84,7 @@
     </script>
     <script>
         function initTomSelect(el) {
-            if (el.tomselect || el.classList.contains('no-tomselect')) return;
+            if (el.tomselect || el.classList.contains('no-tomselect') || el.closest('.swal2-container, .dataTables_length')) return;
             new TomSelect(el, {
                 plugins: el.multiple ? ['remove_button'] : [],
                 create: false,

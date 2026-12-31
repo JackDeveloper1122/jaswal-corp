@@ -75,8 +75,8 @@
 
                             <div class="d-flex align-items-center gap-2">
                                 <small class="text-muted fw-500">Per page:</small>
-                                <select onchange="this.form.submit()" name="per_page" class="form-select form-select-sm"
-                                    style="width: auto; border-radius: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid #e5e7eb;">
+                                <select onchange="this.form.submit()" name="per_page" class="form-select form-select-sm no-tomselect"
+                                    style="width: auto; border-radius: 0.5rem; padding: 0.5rem 2.25rem 0.5rem 0.75rem; border: 2px solid #e5e7eb;">
                                     <option value="6" {{ request('per_page', 9) == 6 ? 'selected' : '' }}>6</option>
                                     <option value="9" {{ request('per_page', 9) == 9 ? 'selected' : '' }}>9</option>
                                     <option value="12" {{ request('per_page', 9) == 12 ? 'selected' : '' }}>12</option>

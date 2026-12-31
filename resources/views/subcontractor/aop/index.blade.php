@@ -188,6 +188,15 @@
             transition: background 0.15s ease, transform 0.15s ease;
         }
 
+        .aop-cta-btn {
+            white-space: nowrap;
+        }
+
+        .aop-tile-footer {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
         .aop-cta-btn:hover {
             background: #16265c;
             color: #fff;

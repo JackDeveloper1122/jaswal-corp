@@ -43,9 +43,9 @@ class ProjectController extends Controller
     });
 
     $totalOwnerBudget = (float) $budgets->sum('amount_owner');
-    $approvedChangeOrders = (float) ($project->approved_change_orders ?? 0.00);
+    $approvedChangeOrders = $project->approvedChangeOrderTotal(true);
 
-    $billed = (float) ($project->contract_value ?? 0.00);
+    $billed = $project->billedToOwner();
     $remaining = max(0, $totalOwnerBudget - $billed);
     $divisor = $totalOwnerBudget > 0 ? $totalOwnerBudget : 1;
     $percentage = min(100, round(($billed / $divisor) * 100, 1));

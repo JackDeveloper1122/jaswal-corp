@@ -598,7 +598,7 @@ class ProjectController extends Controller
             $displaySubtitle = 'GC responsibility';
         }
 
-        $billed = (float) ($project->contract_value ?? 0);
+        $billed = $project->billedToOwner();
         $divisor = $displayTotal > 0 ? $displayTotal : 1;
         $remaining = max(0, $displayTotal - $billed);
         $percentage = min(100, round(($billed / $divisor) * 100, 1));

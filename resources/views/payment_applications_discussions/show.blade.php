@@ -1,7 +1,7 @@
 
 
 
-@extends(auth()->user()->type === 'staff' ? 'staff.layouts.app' : (auth()->user()->type === 'sub-contractor' ? 'subcontractor.layouts.app' : (auth()->user()->type === 'owner' ? 'owner.layouts.app' : 'gc.layouts.app')))
+@extends(auth()->user()->type === 'staff' ? 'staff.layouts.app' : (auth()->user()->type === 'sub-contractor' ? 'subcontractor.layouts.app' : (auth()->user()->type === 'owner' ? 'owner.layouts.app' : (auth()->user()->type === 'architect' ? 'architect.layouts.app' : 'gc.layouts.app'))))
 
 @section('content')
 

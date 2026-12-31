@@ -66,7 +66,7 @@ class ChangeOrderController extends Controller
         $pendingOrders  = $changeOrders->where('is_approved_by_owner', 0)->whereNull('rejected_at')->count();
         $approvedOrders = $changeOrders->where('is_approved_by_owner', 1)->count();
         $rejectedOrders = $changeOrders->whereNotNull('rejected_at')->count();
-        $totalAmount    = $changeOrders->sum('owner_amount');
+        $totalAmount    = $changeOrders->where('is_approved_by_owner', 1)->sum('amount');
 
         return view('owner.change-orders.index', compact(
             'pageTitle',

@@ -58,7 +58,7 @@
                         </div>
                         <div class="stat-cot">
                             <h4>Approved Change Orders</h4>
-                            <p>${{ number_format($project->approved_change_orders ?? 0, 2) }}</p>
+                            <p>${{ number_format($project->approvedChangeOrderTotal($isOwner), 2) }}</p>
                             <h5>Additional costs approved</h5>
                         </div>
                     </div>
@@ -158,7 +158,7 @@
                                         Total Allocation:
                                     </th>
                                     <th class="text-end pe-4 py-3 fw-bold fs-5 text-success">
-                                        ${{ number_format($displayTotal, 2) }}
+                                        ${{ number_format($budgets->sum($isOwner ? 'amount_owner' : 'amount_sub_contractor'), 2) }}
                                     </th>
                                 </tr>
                             </tfoot>
