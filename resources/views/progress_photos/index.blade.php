@@ -92,7 +92,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="ppProject" class="form-label fw-semibold small">Project <span class="text-danger">*</span></label>
-                        <select id="ppProject" class="form-select no-tomselect" required>
+                        <select id="ppProject" class="form-select" required>
                             <option value="">Select a project</option>
                             @foreach ($projects as $project)
                                 <option value="{{ $project->id }}" @selected(request('project_id') == $project->id || $projects->count() === 1)>{{ $project->name }}</option>

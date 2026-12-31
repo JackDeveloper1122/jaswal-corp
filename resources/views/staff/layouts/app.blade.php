@@ -9,8 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('dashboard_assets/lib/slim-select/slimselect.css') }}">
+    <script src="{{ asset('dashboard_assets/lib/slim-select/slimselect.min.js') }}"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,40 +121,7 @@
             flatpickr(".datepicker, [data-flatpickr]", getFlatpickrConfig());
         }
     </script>
-    <script>
-        function initTomSelect(el) {
-            if (el.tomselect || el.classList.contains('no-tomselect') || el.closest('.swal2-container, .dataTables_length')) return;
-            new TomSelect(el, {
-                plugins: el.multiple ? ['remove_button'] : [],
-                create: false,
-                dropdownParent: 'body',
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('select').forEach(function(el) {
-                if (!el.closest('.modal')) initTomSelect(el);
-            });
-
-            const observer = new MutationObserver(function(mutations) {
-                mutations.forEach(function(mutation) {
-                    mutation.addedNodes.forEach(function(node) {
-                        if (node.nodeType !== 1 || node.closest('.modal')) return;
-                        if (node.matches && node.matches('select')) initTomSelect(node);
-                        if (node.querySelectorAll) node.querySelectorAll('select').forEach(function(el) {
-                            if (!el.closest('.modal')) initTomSelect(el);
-                        });
-                    });
-                });
-            });
-
-            observer.observe(document.body, { childList: true, subtree: true });
-        });
-
-        document.addEventListener('shown.bs.modal', function(e) {
-            e.target.querySelectorAll('select').forEach(initTomSelect);
-        });
-    </script>
+    <script src="{{ asset('dashboard_assets/js/dropdowns.js') }}?v={{ filemtime(public_path('dashboard_assets/js/dropdowns.js')) }}"></script>
 </body>
 
 </html>

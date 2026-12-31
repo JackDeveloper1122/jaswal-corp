@@ -1283,20 +1283,18 @@ $(document).ready(function() {
             // the Compliance page (which also requires re-picking the vendor
             // from its own dropdown).
             if (res.needs_compliance) {
-                // The vendor-select TomSelect control just updated above can
+                // The vendor-select dropdown just updated above can
                 // still be focused/open — closing it isn't enough, it can
                 // still render its box on top of the SweetAlert2 popup
-                // (z-index tug-of-war). Hide every TomSelect control on the
+                // (z-index tug-of-war). Hide every dropdown on the
                 // page outright while this popup is showing, and restore
                 // them the moment it closes, so nothing can show through.
-                document.querySelectorAll('select').forEach(function(el) {
-                    if (el.tomselect) el.tomselect.close();
-                });
+                window.closeDropdowns();
                 if (document.activeElement && typeof document.activeElement.blur === 'function') {
                     document.activeElement.blur();
                 }
-                var tsWrappersToHide = document.querySelectorAll('.ts-wrapper');
-                tsWrappersToHide.forEach(function(w) {
+                var listsToHide = document.querySelectorAll('.ss-content');
+                listsToHide.forEach(function(w) {
                     w.style.visibility = 'hidden';
                 });
 
@@ -1351,7 +1349,7 @@ $(document).ready(function() {
                         confirmButtonText: 'Request Selected',
                         cancelButtonText: 'Skip for Now',
                         didClose: function() {
-                            tsWrappersToHide.forEach(function(w) {
+                            listsToHide.forEach(function(w) {
                                 w.style.visibility = '';
                             });
                         },

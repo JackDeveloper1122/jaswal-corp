@@ -28,7 +28,7 @@ body {
 
 h1, h2, h3, h4, h5, h6,
 .btn, .form-control, .form-select, .table,
-.ts-wrapper, .ts-dropdown {
+.ss-main, .ss-content {
     font-family: var(--font-family-base);
 }
 
@@ -9859,144 +9859,255 @@ div#coDetailsModal .modal-dialog {
     border-color: #fed7aa;
 }
 /* ==========================================================================
-   Tom Select - enterprise-style skin (applies everywhere a <select> is used)
+   Dropdowns (Slim Select) - every <select> on the site
    ========================================================================== */
-.ts-wrapper .ts-control,
-.ts-wrapper.form-select,
-.ts-wrapper.form-control {
-    border: 1px solid var(--border-color) !important;
-    border-radius: 8px !important;
-    background-color: #ffffff;
-    box-shadow: none !important;
-    padding: 7px 12px !important;
+:root {
+    --ss-primary-color: #001867;
+    --ss-focus-color: #001867;
+    --ss-border-color: #d5dae3;
+    --ss-font-color: #0f172a;
+    --ss-font-placeholder-color: #64748b;
+    --ss-disabled-color: #f1f5f9;
+    --ss-main-height: 42px;
+    --ss-content-height: 320px;
+    --ss-spacing-l: 10px;
+    --ss-spacing-m: 8px;
+    --ss-spacing-s: 4px;
+    --ss-border-radius: 8px;
+    --ss-animation-timing: 0.12s;
+}
+
+/* The real field stays in place, invisible, so form validation still works. */
+select.has-dropdown {
+    display: block !important;
+    position: absolute !important;
+    left: 12px;
+    bottom: 0;
+    width: 1px !important;
+    min-width: 0 !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ss-main,
+.ss-main.form-select {
     min-height: 42px;
+    padding: 4px 8px 4px 12px !important;
+    border: 1px solid var(--ss-border-color) !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    box-shadow: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    align-items: center;
+    text-align: left;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.ts-wrapper.focus .ts-control,
-.ts-wrapper.dropdown-active .ts-control,
-.ts-wrapper.form-select.focus,
-.ts-wrapper.form-control.focus,
-.ts-wrapper.form-select.dropdown-active,
-.ts-wrapper.form-control.dropdown-active {
-    border-color: var(--primary-navy) !important;
+.ss-main:hover {
+    border-color: #a9b3c6 !important;
+}
+
+.ss-main:focus,
+.ss-main.ss-open-above,
+.ss-main.ss-open-below {
+    border-color: var(--primary-blue) !important;
+    border-radius: 8px !important;
     box-shadow: 0 0 0 3px rgba(0, 24, 103, 0.12) !important;
 }
 
-.ts-wrapper.invalid,
-.ts-wrapper.invalid.single,
-.ts-wrapper.invalid.form-select,
-.ts-wrapper.invalid.form-control {
-    border-color: var(--border-color) !important;
+.ss-main.is-missing {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
 
-.ts-wrapper.form-select .ts-control,
-.ts-wrapper.form-control .ts-control {
-    padding: 0 !important;
-    min-height: 0;
-    border: none !important;
+.ss-main.ss-disabled {
+    background: #f1f5f9 !important;
+    color: #64748b;
 }
 
-.ts-wrapper .ts-control > input {
-    color: var(--text-dark);
-    font-size: 0.875rem;
+.ss-main.form-select-sm {
+    min-height: 36px;
+    font-size: 0.8125rem;
 }
 
-.ts-control .item {
-    background-color: #eef1f8 !important;
-    border: 1px solid #dde3f0 !important;
-    color: var(--text-dark) !important;
-    border-radius: 999px !important;
-    padding: 3px 6px 3px 12px !important;
-    margin: 2px 4px 2px 0 !important;
+.ss-main .ss-values {
+    min-width: 0;
+    gap: 6px;
+}
+
+.ss-main .ss-values .ss-single {
+    display: block;
+    margin: auto 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ss-main .ss-values .ss-placeholder {
+    padding: 0;
+    line-height: 1.4;
+}
+
+.ss-main.is-empty .ss-values .ss-single,
+.ss-main.is-empty .ss-values .ss-placeholder {
+    color: var(--ss-font-placeholder-color);
+}
+
+.ss-main .ss-arrow {
+    flex: 0 0 12px;
+    margin: auto 2px auto 8px;
+}
+
+.ss-main .ss-arrow path {
+    stroke: #64748b;
+    stroke-width: 12;
+}
+
+.ss-main .ss-deselect {
+    flex-shrink: 0;
+}
+
+/* Chosen people in "Route To" fields */
+.ss-main .ss-values .ss-value {
+    background: #eaeef8;
+    border-radius: 6px;
+}
+
+.ss-main .ss-values .ss-value .ss-value-text {
+    padding: 5px 4px 5px 10px;
     font-size: 0.8125rem;
     font-weight: 600;
+    color: var(--primary-blue);
 }
 
-.ts-wrapper.single .ts-control .item {
-    background: none !important;
-    border: none !important;
+.ss-main .ss-values .ss-value .ss-value-delete {
+    border-left: 0;
+    padding: 6px 8px;
+}
+
+.ss-main .ss-values .ss-value .ss-value-delete svg path {
+    stroke: #64748b;
+}
+
+.ss-main .ss-values .ss-value .ss-value-delete:hover svg path {
+    stroke: #dc2626;
+}
+
+/* The open list */
+.ss-content,
+.ss-content.form-select {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
     padding: 0 !important;
-    font-weight: 500;
-}
-
-.ts-control .item.active {
-    background-color: #dfe6f5 !important;
-    border-color: #c7d2ea !important;
-}
-
-.ts-control .item .remove {
-    color: #94a3b8 !important;
-    border-left: none !important;
-    padding-left: 6px;
-    transition: color 0.15s ease;
-}
-
-.ts-control .item .remove:hover {
-    color: #dc3545 !important;
-    background: transparent !important;
-}
-
-.ts-dropdown {
-    border: 1px solid var(--border-color) !important;
+    border: 1px solid #e2e8f0 !important;
     border-radius: 10px !important;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
-    margin-top: 4px;
-    overflow: hidden;
-    z-index: 1100 !important;
-}
-
-/* A TomSelect dropdown left open (or still closing) from a field edited
-   just before a SweetAlert2 popup fires renders above it — SweetAlert2's
-   own z-index is ~1060, below the 1100 forced here — so it visually floats
-   over the popup. Keep every SweetAlert2 popup above any TomSelect panel. */
-.swal2-container {
-    z-index: 11000 !important;
-}
-
-.ts-dropdown .ts-dropdown-content {
-    padding: 6px;
-}
-
-.ts-dropdown-input {
-    border: 1px solid var(--border-color) !important;
-    border-radius: 6px !important;
-    padding: 6px 10px !important;
+    background: #ffffff !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
     font-size: 0.875rem;
-    margin: 4px !important;
+    font-weight: 400;
+    pointer-events: none;
+    z-index: 10500;
 }
 
-.ts-dropdown .option {
+.ss-content.ss-open-below,
+.ss-content.ss-open-above {
+    pointer-events: auto;
+}
+
+.ss-content.ss-open-below {
+    margin-top: 6px !important;
+}
+
+.ss-content.ss-open-above {
+    translate: 0 -6px;
+}
+
+.ss-content .ss-search {
+    padding: 8px 8px 4px;
+}
+
+.ss-content .ss-search input {
+    padding: 8px 12px;
     border-radius: 6px;
-    padding: 8px 10px;
     font-size: 0.875rem;
-    color: var(--text-dark);
 }
 
-.ts-dropdown .option.active {
-    background-color: var(--primary-navy) !important;
-    color: #ffffff !important;
+.ss-content .ss-search input:focus {
+    border-color: var(--primary-blue);
+    box-shadow: none;
 }
 
-.ts-dropdown .option[data-selected] {
-    background-color: #eef1f8;
-    color: var(--primary-navy);
+.ss-content .ss-list {
+    padding: 6px;
+    overscroll-behavior: contain;
+}
+
+.ss-content .ss-list > .ss-search {
+    padding: 10px;
+    color: #64748b;
+}
+
+.ss-content .ss-list .ss-option,
+.ss-content .ss-list .ss-optgroup .ss-option {
+    position: relative;
+    padding: 9px 34px 9px 12px;
+    border-radius: 6px;
+    line-height: 1.35;
+}
+
+.ss-content .ss-list .ss-option:hover,
+.ss-content .ss-list .ss-option.ss-highlighted {
+    background: #f1f4fa;
+    color: #0f172a;
+}
+
+.ss-content .ss-list .ss-option:not(.ss-disabled).ss-selected {
+    background: #eaeef8;
+    color: var(--primary-blue);
     font-weight: 600;
 }
 
-.ts-dropdown .optgroup-header {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--text-muted);
-    padding: 8px 10px 4px;
+.ss-content .ss-list .ss-option:not(.ss-disabled).ss-selected::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 6px;
+    height: 11px;
+    border: solid var(--primary-blue);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-60%) rotate(45deg);
 }
 
-.ts-dropdown .no-results {
-    padding: 10px;
-    color: var(--text-muted);
-    font-size: 0.875rem;
+.ss-content .ss-list .ss-option.ss-disabled,
+.ss-content .ss-list .ss-option.ss-disabled:hover {
+    display: none;
+}
+
+.ss-content .ss-list .ss-optgroup .ss-optgroup-label {
+    padding: 10px 12px 4px;
+}
+
+.ss-content .ss-list .ss-optgroup .ss-optgroup-label .ss-optgroup-label-text {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+/* Popups always sit above an open list. */
+.swal2-container {
+    z-index: 11000 !important;
 }
 
 .submittal-status-rejected {
@@ -10204,17 +10315,6 @@ div#coDetailsModal .modal-dialog {
         grid-template-columns: 1fr;
         gap: 0.75rem;
     }
-}
-
-/* The enhanced dropdowns hide the original select off-flow; keep it inside its scrolling row. */
-.ts-wrapper {
-    position: relative;
-}
-
-#subcontractor-table-wrap,
-#owner-table-wrap,
-[class*="col-"]:has(> .ts-hidden-accessible) {
-    position: relative;
 }
 
 /* Long names and emails shorten instead of pushing the cards out of the page. */
