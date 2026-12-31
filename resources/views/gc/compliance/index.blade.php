@@ -22,7 +22,7 @@
     <div class="container-fluid px-2 py-3">
 
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
-
+           
             <button type="button" class="btn btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#requestDocModal"
                 style="background-color: #0d1b44; border-color: #0d1b44;">
                 <i class="fa-solid fa-file-circle-plus me-1"></i> Request Document
@@ -355,20 +355,17 @@
                     @csrf
                     <div class="modal-body p-4">
                         <div class="mb-3">
-                            <label class="form-label fw-bold fs-7 text-dark">Subcontractor <span
-                                    class="text-danger">*</span></label>
+                            <label class="form-label fw-bold fs-7 text-dark">Subcontractor <span class="text-danger">*</span></label>
                             <select name="user_id" class="form-select" required>
                                 <option value="">Select a subcontractor...</option>
                                 @foreach ($subcontractors as $sub)
-                                    <option value="{{ $sub->id }}">{{ $sub->name }} ({{ $sub->email }})
-                                    </option>
+                                    <option value="{{ $sub->id }}">{{ $sub->name }} ({{ $sub->email }})</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold fs-7 text-dark">Document Name <span
-                                    class="text-danger">*</span></label>
+                            <label class="form-label fw-bold fs-7 text-dark">Document Name <span class="text-danger">*</span></label>
                             <input type="text" name="name" class="form-control" maxlength="255" required
                                 placeholder="e.g. Updated Workers' Comp Certificate">
                         </div>
@@ -386,15 +383,13 @@
                         </div>
 
                         <div>
-                            <label class="form-label fw-bold fs-7 text-dark">Notes <span
-                                    class="text-muted fw-normal">(Optional)</span></label>
+                            <label class="form-label fw-bold fs-7 text-dark">Notes <span class="text-muted fw-normal">(Optional)</span></label>
                             <textarea name="notes" class="form-control" rows="3" maxlength="1000"
                                 placeholder="Let the subcontractor know why this is needed or what's expected..."></textarea>
                         </div>
                     </div>
                     <div class="modal-footer bg-light px-4 py-3">
-                        <button type="button" class="btn btn-light border fw-bold"
-                            data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary fw-bold px-4">
                             <i class="fa-solid fa-paper-plane me-1"></i> Request Document
                         </button>

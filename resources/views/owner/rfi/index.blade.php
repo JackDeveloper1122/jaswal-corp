@@ -60,7 +60,6 @@
             @endforelse
         </div>
     </div>
-
     @if ($rfis->hasPages())
         <div class="mt-4">
             {{ $rfis->links() }}
